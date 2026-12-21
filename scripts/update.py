@@ -1,0 +1,411 @@
+#!/usr/bin/env python3
+"""PFCさがし 商品データ自動更新スクリプト
+
+3社の公式サイトの商品一覧を読み、まだ確認していない商品だけ詳細ページを開いて
+栄養成分を取り出し、条件（高たんぱく・低脂質・低カロリー）に合う商品を products.json に入れる。
+一覧から消えた商品は「販売終了」にし、28日たったら削除する。
+
+使い方:
+  python3 update.py --data products.json [--delay 1.0] [--max-detail 1500] [--only sej,fam,law]
+
+取得するのは商品名・価格・発売日・販売地域・栄養成分・公式URLだけ。写真や説明文は取らない。
+"""
+import argparse, datetime, html, json, re, subprocess, sys, time
+
+UA = "Mozilla/5.0 (compatible; PFCsagashi-updater/1.0; personal non-commercial)"
+STORES = {"sej": "セブン-イレブン", "fam": "ファミリーマート", "law": "ローソン"}
+KEEP_ENDED_DAYS = 28
+KEEP_SKIP_DAYS = 90
+
+# ---------- 共通 ----------
+_last = [0.0]
+def get(url, delay):
+    wait = delay - (time.time() - _last[0])
+    if wait > 0:
+        time.sleep(wait)
+    _last[0] = time.time()
+    for attempt in range(3):
+        r = subprocess.run(["curl", "-sS", "-L", "--max-time", "40", "-A", UA, "-w", "\n%{http_code}", url],
+                           capture_output=True)
+        out = r.stdout.decode("utf-8", "ignore")
+        body, _, code = out.rpartition("\n")
+        if r.returncode == 0 and code == "200":
+            return body
+        if code == "404":
+            return None
+        time.sleep(3 * (attempt + 1))
+    print(f"  ! 取得失敗 {url} (code={code})", file=sys.stderr)
+    return None
+
+def clean(s):
+    s = re.sub(r"(?s)<(script|style)[^>]*>.*?</\1>", "", s)
+    s = re.sub(r"<[^>]+>", " ", s)
+    return re.sub(r"\s+", " ", html.unescape(s)).strip()
+
+def z2h(s):
+    return s.translate(str.maketrans("０１２３４５６７８９．，", "0123456789.,"))
+
+def num(s):
+    try:
+        return float(z2h(s).replace(",", ""))
+    except Exception:
+        return None
+
+REG_STD = ["北海道", "東北", "関東", "甲信越", "北陸", "東海", "関西", "中国", "四国", "九州", "沖縄"]
+REG_ALIAS = {"近畿": "関西", "甲信": "甲信越", "新潟": "甲信越", "長野": "甲信越", "山梨": "甲信越",
+             "hokkaido": "北海道", "tohoku": "東北", "kanto": "関東", "koshinetsu": "甲信越", "tokai": "東海",
+             "hokuriku": "北陸", "kansai": "関西", "kinki": "関西", "chugoku": "中国", "shikoku": "四国",
+             "kyushu": "九州", "okinawa": "沖縄"}
+def regions(text_or_list):
+    toks = text_or_list if isinstance(text_or_list, list) else re.split(r"[、,，・\s/]+", text_or_list or "")
+    out = []
+    for t in toks:
+        t = t.strip()
+        if not t:
+            continue
+        if t == "chugoku_shikoku":
+            out += ["中国", "四国"]
+            continue
+        if "全国" in t:
+            return []
+        t = REG_ALIAS.get(t, t)
+        t = re.sub(r"(地方|地域|エリア)$", "", t)
+        t = REG_ALIAS.get(t, t)
+        if t in REG_STD and t not in out:
+            out.append(t)
+    return [] if len(out) >= len(REG_STD) - 1 else out  # ほぼ全地域なら全国扱い
+
+def nutrition(text):
+    """詳細ページの本文テキストから kcal, P, F, C を取り出す。"""
+    t = z2h(text)
+    i = t.find("熱量")
+    if i < 0:
+        i = t.find("エネルギー")
+    if i < 0:
+        return None
+    seg = t[i:i + 600]
+    def f(pat):
+        m = re.search(pat + r"\s*[：:]?\s*([\d.]+)", seg)
+        return float(m.group(1)) if m else None
+    k = f(r"(?:熱量|エネルギー)")
+    p = f(r"(?:たんぱく質|タンパク質|蛋白質)")
+    fat = f(r"脂質")
+    c = f(r"炭水化物")
+    sugar, fib = f(r"糖質"), f(r"食物繊維")
+    if k is None or p is None:  # 表形式: 見出しが並び、そのあとに数値が並ぶ
+        labels = []
+        for m in re.finditer(r"(熱量|エネルギー|たんぱく質|タンパク質|蛋白質|脂質|炭水化物|糖質|食物繊維|食塩相当量|ナトリウム)", seg[:300]):
+            if m.group(1) not in labels:
+                labels.append(m.group(1))
+        last = max(seg.rfind(l) for l in labels)
+        rest = re.sub(r"^[^）)]*[）)]", "", seg[last:])  # 最後の見出しの単位を飛ばす
+        nums = re.findall(r"\d+(?:\.\d+)?", rest)
+        if len(nums) < len(labels):
+            return None
+        vals = dict(zip(labels, map(float, nums)))
+        k = vals.get("熱量", vals.get("エネルギー"))
+        p = vals.get("たんぱく質", vals.get("タンパク質", vals.get("蛋白質")))
+        fat, c, sugar, fib = vals.get("脂質"), vals.get("炭水化物"), vals.get("糖質"), vals.get("食物繊維")
+    if c is None and sugar is not None:
+        c = sugar + (fib or 0)
+    if None in (k, p, fat, c) or k <= 0:
+        return None
+    return {"k": round(k), "p": round(p, 1), "f": round(fat, 1), "c": round(c, 1)}
+
+# ---------- ジャンル判定 ----------
+DRINK = r"ヨーグルト|ドリンク|ミルク|牛乳|豆乳|飲料|スムージー|ラテ|プロテイン.*(ml|ｍｌ|ML)|オイコス|ザバス|ギリシャ"
+PROTEIN = r"サラダチキン|チキン|鶏|ささみ|たまご|玉子|卵|焼鳥|焼き鳥|ハム|ソーセージ|豆腐|納豆|さば|サバ|鮭|ツナ|いか|たこ|ほっけ|枝豆"
+SWEET = r"プリン|ゼリー|ケーキ|アイス|チョコ|ロール|シュー|パフェ|大福|もち|餅|ムース|タルト|ドーナツ|バー$|クッキー|わらび|団子|だんご|羊羹|ようかん"
+SOUP = r"スープ|汁|サラダ"
+def genre(name, base):
+    if re.search(DRINK, name):
+        return "drink"
+    if re.search(r"サラダチキン|サラダフィッシュ|チキンバー|ゆで卵|ゆでたまご", name):
+        return "chicken"
+    if base in ("rice", "bento", "sweet", "salad"):
+        return base
+    if re.search(SWEET, name):
+        return "sweet"
+    if re.search(SOUP, name):
+        return "salad"
+    if re.search(PROTEIN, name):
+        return "chicken"
+    return base or "chicken"
+
+def qualify(it):
+    """バッジの判定。すべての商品を載せ、条件に合うものにだけバッジを付ける。"""
+    k, p, f, g = it["k"], it["p"], it["f"], it["g"]
+    tags = []
+    if p >= 10 and p * 4 >= 0.20 * k and f * 9 <= 0.4 * k:  # P比率20%以上・脂質比率40%以下
+        tags.append("高たんぱく")
+    if k > 0 and (f <= 5 or (f * 9 <= 0.20 * k and f <= 10)):  # 脂質5g以下、または脂質比率20%以下かつ10g以下
+        tags.append("低脂質")
+    if (g == "sweet" and k <= 200 and f <= 10) or (g in ("salad", "chicken", "drink") and k <= 200 and f <= 8):
+        tags.append("低カロリー")
+    return tags
+
+# ---------- セブン-イレブン ----------
+SEJ_CATS = {"onigiri": "rice", "sushi": "rice", "bread": "rice", "sandwich": "rice", "bento": "bento",
+            "men": "bento", "pasta": "bento", "gratin": "bento", "dailydish": "chicken", "salad": "salad",
+            "sweets": "sweet", "ice_cream": "sweet", "hotsnack": "chicken", "oden": "chicken",
+            "chukaman": "bento", "7premium": "", "7premium/bread": "rice", "7premium/daily_dish": "chicken",
+            "7premium/dairy": "drink", "7premium/drink": "drink", "7premium/fresh": "chicken",
+            "7premium/frozen_foods": "", "7premium/process": "", "7premium/confectionery": "sweet"}
+SEJ_BASE = "https://www.sej.co.jp/products/a/"
+
+def sej_parse(s, base, out):
+    for m in re.finditer(r'<div class="list_inner -item-code-(\d+)">(.*?)<!-- list_inner -->', s, re.S):
+        code, b = m.group(1), m.group(2)
+        nm = re.search(r'item_ttl">(.*?)</div>', b, re.S)
+        pm = re.search(r"税込([\d,.]+)円", z2h(b))
+        rm = re.search(r'item_region">(.*?)</div>', b, re.S)
+        lm = re.search(r'item_launch">(.*?)</div>', b, re.S)
+        out.setdefault(code, {"code": code, "n": clean(nm.group(1)) if nm else "", "base": base,
+            "y": round(num(pm.group(1))) if pm else None,
+            "r": regions(clean(rm.group(1)).replace("販売地域：", "")) if rm else [],
+            "d": clean(lm.group(1)) if lm else "",
+            "url": f"https://www.sej.co.jp/products/a/item/{code}/"})
+
+def sej_pages(path, base, out, delay):
+    """path（例: dailydish/ や cat/010010010000000/）の一覧を100件ずつ最後まで読む。"""
+    page, seen = 1, set()
+    while page and page not in seen:
+        seen.add(page)
+        s = get(f"{SEJ_BASE}{path}{page}/l100/", delay)
+        if not s:
+            return
+        sej_parse(s, base, out)
+        nxt = re.search(rf'href="/products/a/{re.escape(path)}(\d+)/l100/">［次へ］', s)
+        page = int(nxt.group(1)) if nxt else None
+
+def sej_list(delay):
+    """入口ページ → 細かい分類（/cat/番号/）までたどって全商品を集める。
+    地域別ページは分類番号を見つけるためだけに使い、一覧は全地域版を読む。"""
+    out, cats = {}, {}
+    for cat, base in SEJ_CATS.items():
+        paged = False
+        for suffix in ("", "kanto/"):
+            s = get(f"{SEJ_BASE}{cat}/{suffix}", delay)
+            if not s:
+                continue
+            sej_parse(s, base, out)
+            for code in re.findall(r'href="/products/a/cat/(\d+)/', s):
+                cats.setdefault(code, base)
+            if not suffix and re.search(rf'href="/products/a/{re.escape(cat)}/\d+/l\d+/"', s):
+                paged = True
+        if paged:
+            sej_pages(f"{cat}/", base, out, delay)
+    for code, base in cats.items():
+        sej_pages(f"cat/{code}/", base, out, delay)
+    return out
+
+def sej_detail(e, delay):
+    s = get(e["url"], delay)
+    if not s:
+        return None
+    t = clean(s)
+    nu = nutrition(t[t.find("栄養成分"):] if "栄養成分" in t else t)
+    if nu and not e["n"]:
+        m = re.search(r"<title>(.*?)[｜|]", s, re.S)
+        e["n"] = clean(m.group(1)) if m else ""
+    return nu
+
+# ---------- ファミリーマート ----------
+FAM_CATS = {"omusubi": "rice", "sushi": "rice", "bread": "rice", "sandwich": "rice", "obento": "bento",
+            "pasta": "bento", "noodle": "bento", "salad": "salad", "sidedishes": "chicken", "deli": "chicken",
+            "friedfoods": "chicken", "oden": "chicken", "chukaman": "bento", "dessert": "sweet",
+            "baked_sweets": "sweet", "ice": "sweet", "chilleddaily": "", "famimaru": "", "frozen_foods": "",
+            "snack": "", "drink": "drink"}
+# ファミマが栄養成分を公式サイトに載せているのは、ホットスナック類と新商品だけ
+FAM_NUTRI_CATS = {"friedfoods", "chukaman", "oden"}
+def fam_list(delay):
+    out = {}
+    for cat, base in FAM_CATS.items():
+        s = get(f"https://www.family.co.jp/goods/{cat}.html", delay)
+        if not s:
+            continue
+        for m in re.finditer(r'<li class="ly-mod-layout-clm">(.*?)</li>', s, re.S):
+            b = m.group(1)
+            lm = re.search(r'href="(https://www\.family\.co\.jp/goods/[a-z_]+/(\d+)\.html)"', b)
+            if not lm:
+                continue
+            url, code = lm.group(1), lm.group(2)
+            nm = re.search(r'ly-mod-infoset3-name">(.*?)</p>', b, re.S)
+            pm = re.search(r"税込\s*([\d,]+)\s*円", z2h(clean(b)))
+            am = re.search(r'salesArea&#034;:\[(.*?)\]', b)
+            ra = regions(re.findall(r"&#034;([a-z_]+)&#034;", am.group(1))) if am else []
+            if not am:
+                nm2 = re.search(r"発売地域：([^<]+)", b)
+                ra = regions(nm2.group(1)) if nm2 else []
+            out.setdefault(code, {"code": code, "n": clean(nm.group(1)) if nm else "", "base": base,
+                                  "y": int(pm.group(1).replace(",", "")) if pm else None, "r": ra, "d": "", "url": url,
+                                  "soon": "newGoodsTermKind" in b,
+                                  "nutri": cat in FAM_NUTRI_CATS or "newGoodsTermKind" in b})
+    return out
+
+def fam_detail(e, delay):
+    s = get(e["url"], delay)
+    if not s:
+        return None
+    t = clean(s)
+    dm = re.search(r"発売日：\s*(\d{4}年\d{1,2}月\d{1,2}日)", t)
+    if dm:
+        e["d"] = dm.group(1)
+    return nutrition(t)
+
+# ---------- ローソン ----------
+LAW_CATS = {"rice": "rice", "sushi": "rice", "bakery": "rice", "sandwich": "rice", "bento": "bento",
+            "chilledbento": "bento", "noodle": "bento", "pasta": "bento", "gratin": "bento", "konamono": "bento",
+            "salad": "salad", "soup": "salad", "fry": "chicken", "oden": "chicken", "chukaman": "bento",
+            "machikadochubo": "bento", "dessert": "sweet", "gateau": "sweet", "select/icecreem": "sweet",
+            "chilled": "", "kenkosnack": "", "select": "", "select/osozai": "chicken"}
+def law_list(delay):
+    out = {}
+    for cat, base in LAW_CATS.items():
+        pages = [f"https://www.lawson.co.jp/recommend/original/{cat}/"]
+        done = set()
+        while pages:
+            u = pages.pop(0)
+            if u in done or len(done) > 12:
+                continue
+            done.add(u)
+            s = get(u, delay)
+            if not s:
+                continue
+            if len(done) == 1:  # 1階層だけ下位ページもたどる
+                for sub in sorted(set(re.findall(rf'href="(/recommend/original/{re.escape(cat)}/[a-z0-9_/]+(?:\.html|/))"', s))):
+                    if "detail" not in sub:
+                        pages.append("https://www.lawson.co.jp" + sub)
+            for m in re.finditer(r'<li><a href="(/recommend/original/detail/(\d+_\d+)\.html)">(.*?)</a></li>', s, re.S):
+                url, code, b = m.groups()
+                nm = re.search(r'<p class="ttl">(.*?)</p>', b, re.S)
+                pm = re.search(r'class="price"><span>([\d,]+)</span>', b)
+                note = clean(b)
+                ra = []
+                if re.search(r"沖縄[^。]*取り扱いしておりません", note):
+                    ra = [r for r in REG_STD if r != "沖縄"]
+                out.setdefault(code, {"code": code, "n": clean(nm.group(1)) if nm else "", "base": base,
+                                      "y": int(pm.group(1).replace(",", "")) if pm else None, "r": ra, "d": "",
+                                      "url": "https://www.lawson.co.jp" + url})
+    return out
+
+def law_detail(e, delay):
+    s = get(e["url"], delay)
+    if not s:
+        return None
+    t = clean(s)
+    dm = re.search(r"(\d{1,2}月\d{1,2}日)発売", t)
+    if dm:
+        e["d"] = dm.group(1) + "発売"
+    pm = re.search(r"標準価格\s*([\d,]+)\s*円", t)
+    if pm and not e.get("y"):
+        e["y"] = int(pm.group(1).replace(",", ""))
+    i = t.find("栄養成分")
+    return nutrition(t[i:] if i >= 0 else t)
+
+LISTERS = {"sej": (sej_list, sej_detail), "fam": (fam_list, fam_detail), "law": (law_list, law_detail)}
+
+# ---------- 本体 ----------
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--data", default="products.json")
+    ap.add_argument("--delay", type=float, default=1.0)
+    ap.add_argument("--max-detail", type=int, default=1500)
+    ap.add_argument("--recheck-skipped", action="store_true", help="対象外にした商品も読み直す（条件変更時）")
+    ap.add_argument("--only", default="sej,fam,law")
+    a = ap.parse_args()
+
+    jst = datetime.timezone(datetime.timedelta(hours=9))
+    today = datetime.datetime.now(jst).date()
+    ts = today.isoformat()
+    try:
+        data = json.load(open(a.data, encoding="utf-8"))
+    except FileNotFoundError:
+        data = {"items": [], "skip": {}}
+    items = {it["id"]: it for it in data.get("items", [])}
+    skip = data.get("skip", {})
+    retry = data.get("retry", {})  # 成分が未掲載（発売前など）の商品は次回以降に再確認
+    MAX_RETRY = 4
+    if a.recheck_skipped:
+        skip = {}
+    detail_budget = a.max_detail
+    report = {}
+
+    for st in a.only.split(","):
+        lister, detailer = LISTERS[st]
+        print(f"[{STORES[st]}] 一覧を取得中…", flush=True)
+        listed = lister(a.delay)
+        prev = sum(1 for it in items.values() if it["id"].startswith(st + ":") and not it.get("end"))
+        rep = {"listed": len(listed), "added": 0, "checked": 0, "ended": 0, "failed": 0}
+        seen = set()
+        for code, e in listed.items():
+            key = f"{st}:{code}"
+            seen.add(key)
+            if key in items:
+                it = items[key]
+                it.update(last=ts, end=False)
+                it["tags"] = qualify(it)
+                if e.get("y"):
+                    it["y"] = e["y"]
+                if e.get("r") is not None:
+                    it["r"] = e["r"]
+                continue
+            if key in skip:
+                skip[key] = ts
+                continue
+            # ファミマは中食の成分を公式サイトに載せていない。成分の載っていない商品は読みに行かない
+            if st == "fam" and not e.get("nutri"):
+                skip[key] = ts
+                retry.pop(key, None)
+                continue
+            if detail_budget <= 0:
+                continue
+            detail_budget -= 1
+            rep["checked"] += 1
+            nu = detailer(e, a.delay)
+            if not nu:
+                rep["failed"] += 1
+                retry[key] = retry.get(key, 0) + 1
+                if retry[key] >= MAX_RETRY or (st == "fam" and not e.get("soon")):
+                    skip[key] = ts
+                    retry.pop(key)
+                continue
+            retry.pop(key, None)
+            g = genre(e["n"], e["base"])
+            it = {"id": key, "n": e["n"], "s": STORES[st], "t": "cvs", "g": g, "y": e.get("y") or 0,
+                  **nu, "r": e.get("r") or [], "d": e.get("d", ""), "url": e["url"], "first": ts, "last": ts, "end": False}
+            if it["n"]:
+                it["tags"] = qualify(it)
+                items[key] = it
+                rep["added"] += 1
+            else:
+                skip[key] = ts
+            if rep["checked"] % 50 == 0:
+                print(f"  詳細 {rep['checked']}件確認 / 追加 {rep['added']}件", flush=True)
+        # 一覧が取れなかった・極端に減ったときは、サイト側の変更とみなして販売終了にしない
+        if len(listed) == 0 or (prev > 20 and len(listed) < prev * 0.5):
+            print(f"  ! 一覧が {len(listed)} 件しか取れませんでした。販売終了の判定を見送ります。", flush=True)
+            rep["warning"] = "一覧の取得数が少ないため販売終了判定を見送り"
+        else:
+            for it in items.values():
+                if it["id"].startswith(st + ":") and it["id"] not in seen and not it.get("end"):
+                    it["end"] = True
+                    rep["ended"] += 1
+        report[st] = rep
+        print(f"  → {rep}", flush=True)
+
+    cutoff = (today - datetime.timedelta(days=KEEP_ENDED_DAYS)).isoformat()
+    items = {k: v for k, v in items.items() if not (v.get("end") and v.get("last", ts) < cutoff)}
+    skip_cut = (today - datetime.timedelta(days=KEEP_SKIP_DAYS)).isoformat()
+    skip = {k: v for k, v in skip.items() if v >= skip_cut}
+
+    out = {"updated": ts, "since": data.get("since") or ts, "report": report,
+           "items": sorted(items.values(), key=lambda x: (x.get("end", False), x["first"], x["id"]), reverse=False),
+           "skip": dict(sorted(skip.items())), "retry": retry, "schema": 2}
+    with open(a.data, "w", encoding="utf-8") as fh:
+        json.dump(out, fh, ensure_ascii=False, separators=(",", ":"))
+    live = sum(1 for v in items.values() if not v.get("end"))
+    print(f"完了: 掲載 {live} 件（販売終了表示 {len(items) - live} 件）、確認済み対象外 {len(skip)} 件", flush=True)
+
+if __name__ == "__main__":
+    main()
