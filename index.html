@@ -106,6 +106,8 @@ form.f input,form.f select,textarea{border:2px solid var(--line);background:var(
 textarea{width:100%;min-height:120px;font-size:14px}
 footer{background:var(--ink);color:var(--bg)}
 footer .in{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between;align-items:center}
+.fnote{font-size:14px;max-width:40em}.fnote p{margin:0 0 10px}.fnote .disc{font-size:15px;font-weight:700}.fnote p:not(.disc){opacity:.85}
+.rep{color:inherit;font-weight:700;display:inline-block;min-height:44px;line-height:44px}.repmsg{font-size:13px;opacity:.85}
 dialog{border:0;border-radius:24px;padding:0;max-width:min(560px,calc(100vw - 24px));width:100%;background:var(--card);color:var(--ink)}
 dialog::backdrop{background:#0008}
 dialog .dpic{aspect-ratio:16/10}
@@ -227,7 +229,11 @@ th:first-child,td:first-child{text-align:left}
 <footer class="band">
   <div class="in">
     <div><b class="r" style="font-size:22px">PFCさがし</b><br><span style="opacity:.75">コンビニの商品を、自分のカロリーとPFCの目標から探せるサイト</span></div>
-    <div style="opacity:.8;font-size:14px;max-width:40em">商品名・価格・栄養成分・販売地域は、各社公式サイトの掲載情報をもとに週2回自動で更新しています（<span id="upd">—</span>更新）。地域・店舗・時期によって取り扱いや内容が異なる場合があります。最新の情報は各社公式サイトと商品パッケージでご確認ください。</div>
+    <div class="fnote">
+      <p class="disc">栄養成分・価格・販売状況は変わることがあります。購入前に公式サイトでご確認ください。バッジは当サイト独自の基準です。</p>
+      <p>商品名・価格・栄養成分・販売地域は、各社公式サイトの掲載情報をもとに週2回自動で更新しています（<span id="upd">—</span>更新）。地域・店舗・時期によって取り扱いや内容が異なる場合があります。</p>
+      <p><a id="report" class="rep" href="#">情報の誤りを報告する</a> <span id="repmsg" class="repmsg" role="status"></span></p>
+    </div>
   </div>
 </footer>
 
@@ -237,6 +243,8 @@ th:first-child,td:first-child{text-align:left}
 
 <script>
 {
+// 誤り報告の受付先。Googleフォームなどのアドレスができたら、ここを書き換える（https:// で始まるものだけ使われる）
+const REPORT_URL='REPORT_URL_HERE';
 const G={rice:{l:'おにぎり・パン',bg:'#ffe9b0'},bento:{l:'弁当・麺',bg:'#ffd9c2'},chicken:{l:'チキン・おかず',bg:'#ffe2b8'},salad:{l:'サラダ・スープ',bg:'#dff0c8'},sweet:{l:'スイーツ',bg:'#ffd6e0'},drink:{l:'ヨーグルト・ドリンク',bg:'#d8e8ff'}};
 const ST={all:'すべて',sej:'セブン-イレブン',fam:'ファミリーマート',law:'ローソン',fav:'♥ お気に入り'};
 const TAGS=['高たんぱく','低脂質','低カロリー'];
@@ -508,6 +516,7 @@ const start=d=>{if(d&&d.S)S={...S,...d.S};syncInputs();update();
     $('upd').textContent=j.updated||'—';
     S.tray=S.tray.filter(id=>byId(id));update();
   }).catch(()=>{$('status').textContent='商品データを読み込めませんでした。時間をおいて開き直してください。'})};
+{const a=$('report');if(/^https:\/\//.test(REPORT_URL)){a.href=REPORT_URL;a.target='_blank';a.rel='noopener'}else a.addEventListener('click',e=>{e.preventDefault();$('repmsg').textContent='報告フォームは準備中です。'})}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
