@@ -70,7 +70,7 @@ nav a.l:hover{background:color-mix(in srgb,var(--sunink) 10%,transparent)}
 .fav{position:absolute;right:10px;top:10px;width:44px;height:44px;border-radius:50%;border:0;background:var(--card);font-size:20px;line-height:1;color:var(--mute);box-shadow:0 2px 6px #0002}
 .fav[aria-pressed=true]{color:var(--tom)}
 .body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:8px;flex:1}
-.meta{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mute)}
+.meta{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mute)}.meta span:first-child{flex:none}.meta span:last-child{text-align:right}
 .kc{display:flex;align-items:baseline;justify-content:space-between}
 .kc b{font:800 26px "M PLUS Rounded 1c"}
 .kc .yen{font-weight:700}
@@ -372,7 +372,7 @@ function artColor(it,k){for(const[re,c]of FLAVOR)if(re.test(it.n))return c;retur
 const artCache=new Map();
 const art=it=>{let s=artCache.get(it.id);if(s)return s;const k=artKind(it),c=artColor(it,k),label=(KINDS.find(x=>x[0]===k)||[0,0,G[it.g]?.l||''])[2];
   s=`<svg viewBox="0 0 160 120" role="img" aria-label="${esc(label)}のイラスト"><rect width="160" height="120" fill="${G[it.g]?.bg||'#eee'}"/><circle cx="134" cy="20" r="30" fill="#ffffff55"/><circle cx="22" cy="112" r="22" fill="#ffffff33"/>${(PIC[k]||PIC.meat)(c)}</svg>`;artCache.set(it.id,s);return s};
-const regTxt=it=>!it.r||!it.r.length?'全国':it.r.length>=9?REG.filter(r=>!it.r.includes(r)).join('・')+'以外':it.r.join('・');
+const regTxt=it=>it.ra?it.ra:!it.r||!it.r.length?'全国':it.r.length>=9?REG.filter(r=>!it.r.includes(r)).join('・')+'以外':it.r.join('・');
 
 function filtered(){const q=S.q.trim().toLowerCase();
   return ITEMS.filter(it=>(S.showEnd||!it.end)&&(!S.newOnly||isNew(it))&&(S.store==='all'||(S.store==='fav'?S.fav.includes(it.id):storeKey(it)===S.store))&&(!S.genre||it.g===S.genre)&&(!S.tag||(S.tag==='any'?(it.tags||[]).length>0:(it.tags||[]).includes(S.tag)))&&(!S.region||!it.r||!it.r.length||it.r.includes(S.region))&&(!S.maxy||(it.y&&it.y<=+S.maxy))&&(!q||it.n.toLowerCase().includes(q)))}

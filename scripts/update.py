@@ -56,24 +56,68 @@ REG_ALIAS = {"近畿": "関西", "甲信": "甲信越", "新潟": "甲信越", "
              "hokkaido": "北海道", "tohoku": "東北", "kanto": "関東", "koshinetsu": "甲信越", "tokai": "東海",
              "hokuriku": "北陸", "kansai": "関西", "kinki": "関西", "chugoku": "中国", "shikoku": "四国",
              "kyushu": "九州", "okinawa": "沖縄"}
+# 都道府県 → サイトの11地域（セブンは都道府県単位で書くことがある）
+PREF = {"北海道": "北海道",
+        **{k: "東北" for k in ["青森", "岩手", "宮城", "秋田", "山形", "福島"]},
+        **{k: "関東" for k in ["茨城", "栃木", "群馬", "埼玉", "千葉", "東京", "神奈川"]},
+        **{k: "甲信越" for k in ["新潟", "山梨", "長野"]},
+        **{k: "北陸" for k in ["富山", "石川", "福井"]},
+        **{k: "東海" for k in ["岐阜", "静岡", "愛知", "三重"]},
+        **{k: "関西" for k in ["滋賀", "京都", "大阪", "兵庫", "奈良", "和歌山"]},
+        **{k: "中国" for k in ["鳥取", "島根", "岡山", "広島", "山口"]},
+        **{k: "四国" for k in ["徳島", "香川", "愛媛", "高知"]},
+        **{k: "九州" for k in ["福岡", "佐賀", "長崎", "熊本", "大分", "宮崎", "鹿児島"]},
+        "沖縄": "沖縄"}
+# ローソンの地域名（中部・中四国はまとめた呼び方）
+REG_GROUP = {"中部": ["甲信越", "北陸", "東海"], "中四国": ["中国", "四国"], "中国四国": ["中国", "四国"]}
+
+def reg_token(t):
+    """1つの地域名・都道府県名を、サイトの地域のリストにする。分からなければ []。"""
+    t = t.strip()
+    if t == "chugoku_shikoku":
+        return ["中国", "四国"]
+    t = REG_ALIAS.get(t, t)
+    t = re.sub(r"(地方|地域|地区|エリア)$", "", t)
+    t = REG_ALIAS.get(t, t)
+    if t in REG_GROUP:
+        return REG_GROUP[t]
+    if t in REG_STD:
+        return [t]
+    m = re.fullmatch(r"(.+?)(都|府|県)", t)
+    if m and m.group(1) in PREF:
+        return [PREF[m.group(1)]]
+    return [PREF[t]] if t in PREF else []
+
 def regions(text_or_list):
     toks = text_or_list if isinstance(text_or_list, list) else re.split(r"[、,，・\s/]+", text_or_list or "")
     out = []
     for t in toks:
-        t = t.strip()
-        if not t:
-            continue
-        if t == "chugoku_shikoku":
-            out += ["中国", "四国"]
+        if not t.strip():
             continue
         if "全国" in t:
             return []
-        t = REG_ALIAS.get(t, t)
-        t = re.sub(r"(地方|地域|エリア)$", "", t)
-        t = REG_ALIAS.get(t, t)
-        if t in REG_STD and t not in out:
-            out.append(t)
-    return [] if len(out) >= len(REG_STD) - 1 else out  # ほぼ全地域なら全国扱い
+        for r in reg_token(t):
+            if r not in out:
+                out.append(r)
+    return [] if len(out) >= len(REG_STD) else out  # 全地域なら全国扱い
+
+def has_pref(text):
+    """都道府県単位の書き方を含むか（地域にまとめると広がってしまうので、元の表記も残す）。"""
+    return any(re.fullmatch(r".+?(都|府|県)", t.strip()) for t in re.split(r"[、,，・\s/]+", text or ""))
+
+def law_regions(note):
+    """ローソンの注意書きから販売地域を読む。戻り値は (地域リスト, 表示用の文)。"""
+    m = re.search(r"※?([^※。]*?)地域のローソン(?:、ナチュラルローソン)?(?:のみ|だけ)の?お取り?扱い", note)
+    if m:
+        r = regions(m.group(1))
+        if r:
+            return r, f"{m.group(1)}地域のみ"
+    m = re.search(r"※?([^※。]*?)地域のローソン(?:、ナチュラルローソン)?では(?:お)?取り?扱いしておりません", note)
+    if m:
+        ex = regions(m.group(1))
+        if ex:
+            return [r for r in REG_STD if r not in ex], f"{m.group(1)}地域では取り扱いなし"
+    return [], ""
 
 def nutrition(text):
     """詳細ページの本文テキストから kcal, P, F, C を取り出す。"""
@@ -163,6 +207,7 @@ def sej_parse(s, base, out):
         out.setdefault(code, {"code": code, "n": clean(nm.group(1)) if nm else "", "base": base,
             "y": round(num(pm.group(1))) if pm else None,
             "r": regions(clean(rm.group(1)).replace("販売地域：", "")) if rm else [],
+            "ra": (lambda t: t if has_pref(t) else "")(clean(rm.group(1)).replace("販売地域：", "").strip()) if rm else "",
             "d": clean(lm.group(1)) if lm else "",
             "url": f"https://www.sej.co.jp/products/a/item/{code}/"})
 
@@ -281,9 +326,7 @@ def law_list(delay):
                 nm = re.search(r'<p class="ttl">(.*?)</p>', b, re.S)
                 pm = re.search(r'class="price"><span>([\d,]+)</span>', b)
                 note = clean(b)
-                ra = []
-                if re.search(r"沖縄[^。]*取り扱いしておりません", note):
-                    ra = [r for r in REG_STD if r != "沖縄"]
+                ra, _ = law_regions(note)  # ローソンは地域単位の書き方なので、表示は地域リストから作る
                 out.setdefault(code, {"code": code, "n": clean(nm.group(1)) if nm else "", "base": base,
                                       "y": int(pm.group(1).replace(",", "")) if pm else None, "r": ra, "d": "",
                                       "url": "https://www.lawson.co.jp" + url})
@@ -349,6 +392,10 @@ def main():
                     it["y"] = e["y"]
                 if e.get("r") is not None:
                     it["r"] = e["r"]
+                if e.get("ra"):
+                    it["ra"] = e["ra"]
+                else:
+                    it.pop("ra", None)
                 continue
             if key in skip:
                 skip[key] = ts
@@ -373,7 +420,7 @@ def main():
             retry.pop(key, None)
             g = genre(e["n"], e["base"])
             it = {"id": key, "n": e["n"], "s": STORES[st], "t": "cvs", "g": g, "y": e.get("y") or 0,
-                  **nu, "r": e.get("r") or [], "d": e.get("d", ""), "url": e["url"], "first": ts, "last": ts, "end": False}
+                  **nu, "r": e.get("r") or [], **({"ra": e["ra"]} if e.get("ra") else {}), "d": e.get("d", ""), "url": e["url"], "first": ts, "last": ts, "end": False}
             if it["n"]:
                 it["tags"] = qualify(it)
                 items[key] = it
