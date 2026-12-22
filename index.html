@@ -490,6 +490,18 @@ function renderTray(){const items=S.tray.map(byId).filter(Boolean);
 }
 let comboTimer=0;
 function renderCombos(){clearTimeout(comboTimer);$('combos').style.opacity=.5;comboTimer=setTimeout(calcCombos,180)}
+// 組み合わせの決まり（外食を入れたときのための設定。コンビニだけの今は結果に影響しない）
+const COMBO_RULES={
+  restaurantSameChainOnly:true, // 外食の商品は、同じ店（chain）の中だけで組み合わせる
+  noSameBaseItem:true,          // 同じ base_item_id のバリエーション同士（並と大盛など）は同時に入れない
+};
+// 2つの商品を同じ組み合わせに入れてよいか
+function canPair(a,b){
+  if(a.n===b.n)return false;
+  if(COMBO_RULES.noSameBaseItem&&a.base_item_id&&a.base_item_id===b.base_item_id)return false;
+  if(COMBO_RULES.restaurantSameChainOnly&&(a.business_type==='restaurant'||b.business_type==='restaurant')&&a.chain!==b.chain)return false;
+  return true;
+}
 function calcCombos(){
   const n=S.cn===3?3:2;
   $('cnum').innerHTML=[2,3].map(k=>`<button class="chip" data-cn="${k}" aria-pressed="${n===k}">${k}品で組み合わせる</button>`).join('');
@@ -504,10 +516,10 @@ function calcCombos(){
     if(res.length<keep||sc>res[res.length-1][0]){res.push([sc,arr,s]);res.sort((x,y)=>y[0]-x[0]);if(res.length>keep)res.length=keep}};
   const rs=it=>it.r&&it.r.length?it.r:null;
   const meet=(x,y)=>!x?y:!y?x:x.filter(r=>y.includes(r));  // 販売地域の重なり（null=全国）
-  for(const l of groups)for(let i=0;i<l.length;i++)for(let j=i+1;j<l.length;j++){const a=l[i],b=l[j];if(a.n===b.n)continue;
+  for(const l of groups)for(let i=0;i<l.length;i++)for(let j=i+1;j<l.length;j++){const a=l[i],b=l[j];if(!canPair(a,b))continue;
     const ab=meet(rs(a),rs(b));if(ab&&!ab.length)continue;
     if(n===2){if(a.g!==b.g)push([a,b]);continue}
-    for(let k=j+1;k<l.length;k++){const c=l[k];if(c.n===a.n||c.n===b.n||(a.g===b.g&&b.g===c.g))continue;const abc=meet(ab,rs(c));if(abc&&!abc.length)continue;push([a,b,c])}}
+    for(let k=j+1;k<l.length;k++){const c=l[k];if(!canPair(a,c)||!canPair(b,c)||(a.g===b.g&&b.g===c.g))continue;const abc=meet(ab,rs(c));if(abc&&!abc.length)continue;push([a,b,c])}}
   const used=new Set(),pick=[];
   for(const r of res){if(r[1].filter(it=>used.has(it.id)).length>=n-1)continue;pick.push(r);r[1].forEach(it=>used.add(it.id));if(pick.length===4)break}
   $('combos').style.opacity=1;
