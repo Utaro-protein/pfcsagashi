@@ -15,6 +15,13 @@ for k, n in names.items():
     if not r.get("listed"):
         print(f"  ! {n} の一覧が取得できていません", file=sys.stderr)
         ok = False
+flagged = d.get("flagged") or []
+print(f"\n要確認で非表示: {len(flagged)}件（表示kcalと P×4＋F×9＋C×4 の差が20%以上かつ20kcal以上）")
+if flagged:
+    print("\n| お店 | 商品 | 表示kcal | 計算kcal | 差 |\n|---|---|---|---|---|")
+    for x in flagged:
+        n = x["n"].replace("|", "｜")
+        print(f"| {x['s']} | [{n}]({x['url']}) | {x['k']} | {x['calc']} | {x['diff']:+d} |")
 if len(items) < 500:
     print(f"  ! 掲載件数が少なすぎます（{len(items)}件）", file=sys.stderr)
     ok = False

@@ -509,7 +509,7 @@ addEventListener('claude:export',e=>e.detail.setRows('#list',sorted(filtered()).
 buildTargetInputs();
 const start=d=>{if(d&&d.S)S={...S,...d.S};syncInputs();update();
   fetch('products.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{
-    DATA=j;const dup=new Set();ITEMS=(j.items||[]).filter(it=>it&&it.id&&it.n&&G[it.g]).filter(it=>{const k=it.s+'|'+it.n+'|'+it.k;if(dup.has(k))return false;dup.add(k);return true}).map(it=>({...it,end:!!it.end,y:+it.y||0}));
+    DATA=j;const dup=new Set();ITEMS=(j.items||[]).filter(it=>it&&it.id&&it.n&&G[it.g]&&!it.chk).filter(it=>{const k=it.s+'|'+it.n+'|'+it.k;if(dup.has(k))return false;dup.add(k);return true}).map(it=>({...it,end:!!it.end,y:+it.y||0}));
     const live=ITEMS.filter(it=>!it.end).length;
     const badged=ITEMS.filter(it=>!it.end&&(it.tags||[]).length).length;
     $('status').textContent=`3社の公式サイトの商品 ${live.toLocaleString('ja-JP')}件（うちバッジ付き ${badged.toLocaleString('ja-JP')}件・${j.updated||''}更新）`;

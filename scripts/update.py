@@ -129,21 +129,22 @@ def nutrition(text):
         return None
     seg = t[i:i + 600]
     def f(pat):
-        m = re.search(pat + r"\s*[：:]?\s*([\d.]+)", seg)
-        return float(m.group(1)) if m else None
+        m = re.search(pat + r"\s*[：:]?\s*(\d[\d,]*(?:\.\d+)?)", seg)  # 1,114 のようなカンマ付きも読む
+        return float(m.group(1).replace(",", "")) if m else None
     k = f(r"(?:熱量|エネルギー)")
     p = f(r"(?:たんぱく質|タンパク質|蛋白質)")
     fat = f(r"脂質")
     c = f(r"炭水化物")
     sugar, fib = f(r"糖質"), f(r"食物繊維")
     if k is None or p is None:  # 表形式: 見出しが並び、そのあとに数値が並ぶ
-        labels = []
+        labels, last = [], 0
         for m in re.finditer(r"(熱量|エネルギー|たんぱく質|タンパク質|蛋白質|脂質|炭水化物|糖質|食物繊維|食塩相当量|ナトリウム)", seg[:300]):
-            if m.group(1) not in labels:
-                labels.append(m.group(1))
-        last = max(seg.rfind(l) for l in labels)
+            if m.group(1) in labels:
+                break  # 見出しの並びが終わった（後ろの別の商品の文字は見ない）
+            labels.append(m.group(1))
+            last = m.start()
         rest = re.sub(r"^[^）)]*[）)]", "", seg[last:])  # 最後の見出しの単位を飛ばす
-        nums = re.findall(r"\d+(?:\.\d+)?", rest)
+        nums = [x.replace(",", "") for x in re.findall(r"\d[\d,]*(?:\.\d+)?", rest)]
         if len(nums) < len(labels):
             return None
         vals = dict(zip(labels, map(float, nums)))
@@ -349,6 +350,21 @@ def law_detail(e, delay):
 LISTERS = {"sej": (sej_list, sej_detail), "fam": (fam_list, fam_detail), "law": (law_list, law_detail)}
 
 # ---------- 本体 ----------
+# P×4＋F×9＋C×4 と表示カロリーの差がこれ以上ある商品は「要確認」にしてサイトに出さない
+CHK_RATIO, CHK_KCAL = 0.20, 20
+
+def kcal_gap(it):
+    """(計算kcal, 差) を返す。成分がそろっていなければ None。"""
+    k, p, f, c = (it.get(x) for x in ("k", "p", "f", "c"))
+    if None in (k, p, f, c) or not k:
+        return None
+    calc = 4 * p + 9 * f + 4 * c
+    return calc, calc - k
+
+def needs_check(it):
+    g = kcal_gap(it)
+    return bool(g) and abs(g[1]) >= CHK_KCAL and abs(g[1]) >= CHK_RATIO * it["k"]
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", default="products.json")
@@ -387,6 +403,13 @@ def main():
             if key in items:
                 it = items[key]
                 it.update(last=ts, end=False)
+                # 計算と合わない商品は、公式ページを読み直して成分を取り直す
+                if needs_check(it) and detail_budget > 0:
+                    detail_budget -= 1
+                    rep["rechecked"] = rep.get("rechecked", 0) + 1
+                    nu = detailer(e, a.delay)
+                    if nu:
+                        it.update(nu)
                 it["tags"] = qualify(it)
                 if e.get("y"):
                     it["y"] = e["y"]
@@ -441,6 +464,21 @@ def main():
         report[st] = rep
         print(f"  → {rep}", flush=True)
 
+    # 要確認の判定（毎回すべての商品を確かめる）
+    flagged = []
+    for it in items.values():
+        if needs_check(it):
+            it["chk"] = True
+            calc, diff = kcal_gap(it)
+            if not it.get("end"):
+                flagged.append({"id": it["id"], "s": it["s"], "n": it["n"], "k": it["k"],
+                                "calc": round(calc), "diff": round(diff), "url": it["url"]})
+        else:
+            it.pop("chk", None)
+    print(f"要確認（表示kcalと P×4＋F×9＋C×4 の差が{round(CHK_RATIO*100)}%以上かつ{CHK_KCAL}kcal以上）: {len(flagged)}件", flush=True)
+    for x in flagged:
+        print(f"  - [{x['s']}] {x['n']}  表示 {x['k']}kcal / 計算 {x['calc']}kcal（差 {x['diff']:+d}）  {x['url']}", flush=True)
+
     cutoff = (today - datetime.timedelta(days=KEEP_ENDED_DAYS)).isoformat()
     items = {k: v for k, v in items.items() if not (v.get("end") and v.get("last", ts) < cutoff)}
     skip_cut = (today - datetime.timedelta(days=KEEP_SKIP_DAYS)).isoformat()
@@ -448,7 +486,7 @@ def main():
 
     out = {"updated": ts, "since": data.get("since") or ts, "report": report,
            "items": sorted(items.values(), key=lambda x: (x.get("end", False), x["first"], x["id"]), reverse=False),
-           "skip": dict(sorted(skip.items())), "retry": retry, "schema": 2}
+           "skip": dict(sorted(skip.items())), "retry": retry, "flagged": flagged, "schema": 2}
     with open(a.data, "w", encoding="utf-8") as fh:
         json.dump(out, fh, ensure_ascii=False, separators=(",", ":"))
     live = sum(1 for v in items.values() if not v.get("end"))
