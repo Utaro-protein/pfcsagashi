@@ -12,6 +12,7 @@
 毎回 robots.txt を確認し、禁止されたURLは取得しない。Crawl-delay があればそれに従う。
 """
 import argparse, datetime, html, json, re, subprocess, sys, time, urllib.parse, urllib.robotparser
+from schema import CHAINS, SITE_TO_CHAIN, SCHEMA, migrate
 
 UA = "Mozilla/5.0 (compatible; PFCsagashi-updater/1.0; personal non-commercial)"
 STORES = {"sej": "セブン-イレブン", "fam": "ファミリーマート", "law": "ローソン"}
@@ -444,6 +445,8 @@ def main():
         data = json.load(open(a.data, encoding="utf-8"))
     except FileNotFoundError:
         data = {"items": [], "skip": {}}
+    if data.get("schema", 0) < SCHEMA:  # 古い形式なら先に新しい形式へ移す
+        migrate(data)
     items = {it["id"]: it for it in data.get("items", [])}
     skip = data.get("skip", {})
     retry = data.get("retry", {})  # 成分が未掲載（発売前など）の商品は次回以降に再確認
@@ -476,6 +479,7 @@ def main():
                     nu = detailer(e, a.delay)
                     if nu:
                         it.update(nu)
+                        it["fetched_at"] = ts
                 it["tags"] = qualify(it)
                 if e.get("y"):
                     it["y"] = e["y"]
@@ -508,7 +512,10 @@ def main():
                 continue
             retry.pop(key, None)
             g = genre(e["n"], e["base"])
-            it = {"id": key, "n": e["n"], "s": STORES[st], "t": "cvs", "g": g, "y": e.get("y") or 0,
+            chain = SITE_TO_CHAIN[st]
+            it = {"id": key, "n": e["n"], "business_type": CHAINS[chain]["business_type"], "chain": chain,
+                  "store_category": CHAINS[chain]["store_category"], "base_item_id": key, "variant": "",
+                  "source_type": "html", "fetched_at": ts, "g": g, "y": e.get("y") or 0,
                   **nu, "r": e.get("r") or [], **({"ra": e["ra"]} if e.get("ra") else {}), "d": e.get("d", ""), "url": e["url"], "first": ts, "last": ts, "end": False}
             if it["n"]:
                 it["tags"] = qualify(it)
@@ -540,7 +547,7 @@ def main():
             it["chk"] = True
             calc, diff = kcal_gap(it)
             if not it.get("end"):
-                flagged.append({"id": it["id"], "s": it["s"], "n": it["n"], "k": it["k"],
+                flagged.append({"id": it["id"], "s": CHAINS[it["chain"]]["name"], "n": it["n"], "k": it["k"],
                                 "calc": round(calc), "diff": round(diff), "url": it["url"]})
         else:
             it.pop("chk", None)
@@ -555,7 +562,8 @@ def main():
 
     out = {"updated": ts, "since": data.get("since") or ts, "report": report,
            "items": sorted(items.values(), key=lambda x: (x.get("end", False), x["first"], x["id"]), reverse=False),
-           "skip": dict(sorted(skip.items())), "retry": retry, "flagged": flagged, "robots": ROBOT_LOG, "schema": 2}
+           "skip": dict(sorted(skip.items())), "retry": retry, "flagged": flagged, "robots": ROBOT_LOG,
+           "chains": CHAINS, "schema": SCHEMA}
     with open(a.data, "w", encoding="utf-8") as fh:
         json.dump(out, fh, ensure_ascii=False, separators=(",", ":"))
     live = sum(1 for v in items.values() if not v.get("end"))
