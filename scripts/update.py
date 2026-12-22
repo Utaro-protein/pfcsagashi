@@ -13,6 +13,7 @@
 """
 import argparse, datetime, html, json, re, subprocess, sys, time, urllib.parse, urllib.robotparser
 from schema import CHAINS, SITE_TO_CHAIN, SCHEMA, migrate
+import sukiya, tempfile
 
 UA = "Mozilla/5.0 (compatible; PFCsagashi-updater/1.0; personal non-commercial)"
 STORES = {"sej": "セブン-イレブン", "fam": "ファミリーマート", "law": "ローソン"}
@@ -76,6 +77,25 @@ def allowed(url):
         if rp is not None:
             print(f"  - robots.txt で禁止のため取得しません: {url}", flush=True)
     return ok
+
+def get_file(url, path, delay):
+    """PDFなどのファイルを path に保存する（robots.txt と取得間隔を守る）。成功したら True。"""
+    if not allowed(url):
+        return False
+    cd = ROBOT_LOG[urllib.parse.urlsplit(url).netloc]["crawl_delay"]
+    wait = max(delay, cd or 0) - (time.time() - _last[0])
+    if wait > 0:
+        time.sleep(wait)
+    _last[0] = time.time()
+    for attempt in range(3):
+        r = subprocess.run(["curl", "-sS", "-L", "--max-time", "120", "-A", UA, "-o", path, "-w", "%{http_code}", url],
+                           capture_output=True)
+        code = r.stdout.decode().strip()
+        if r.returncode == 0 and code == "200":
+            return True
+        time.sleep(3 * (attempt + 1))
+    print(f"  ! 取得失敗 {url} (code={code})", file=sys.stderr)
+    return False
 
 def blocked_count(host_part):
     return sum(v["blocked"] for h, v in ROBOT_LOG.items() if host_part in h)
@@ -435,7 +455,7 @@ def main():
     ap.add_argument("--delay", type=float, default=1.0)
     ap.add_argument("--max-detail", type=int, default=1500)
     ap.add_argument("--recheck-skipped", action="store_true", help="対象外にした商品も読み直す（条件変更時）")
-    ap.add_argument("--only", default="sej,fam,law")
+    ap.add_argument("--only", default="sej,fam,law,sukiya")
     a = ap.parse_args()
 
     jst = datetime.timezone(datetime.timedelta(hours=9))
@@ -456,7 +476,21 @@ def main():
     detail_budget = a.max_detail
     report = {}
 
+    sources = data.get("sources", {})  # PDFなど、まとめて公開されているデータの前回の状態
+    # ---------- 外食チェーン ----------
+    if "sukiya" in a.only.split(","):
+        print("[すき家] 栄養成分PDFとメニューページを取得中…", flush=True)
+        prev = {k: v for k, v in items.items() if v.get("chain") == sukiya.CHAIN}
+        new, rep = sukiya.update(prev, sources, get, get_file, a.delay, ts, qualify, tempfile.mkdtemp())
+        for k in prev:
+            items.pop(k, None)
+        items.update(new)
+        report["sukiya"] = rep
+        print(f"  → {rep}", flush=True)
+
     for st in a.only.split(","):
+        if st not in LISTERS:
+            continue
         lister, detailer = LISTERS[st]
         print(f"[{STORES[st]}] 一覧を取得中…", flush=True)
         host = {"sej": "sej.co.jp", "fam": "family.co.jp", "law": "lawson.co.jp"}[st]
@@ -563,7 +597,7 @@ def main():
     out = {"updated": ts, "since": data.get("since") or ts, "report": report,
            "items": sorted(items.values(), key=lambda x: (x.get("end", False), x["first"], x["id"]), reverse=False),
            "skip": dict(sorted(skip.items())), "retry": retry, "flagged": flagged, "robots": ROBOT_LOG,
-           "chains": CHAINS, "schema": SCHEMA}
+           "sources": sources, "chains": CHAINS, "schema": SCHEMA}
     with open(a.data, "w", encoding="utf-8") as fh:
         json.dump(out, fh, ensure_ascii=False, separators=(",", ":"))
     live = sum(1 for v in items.values() if not v.get("end"))

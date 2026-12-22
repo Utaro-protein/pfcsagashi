@@ -6,12 +6,21 @@ with open(path, encoding="utf-8") as f:
     d = json.load(f)
 items = d.get("items") or []
 report = d.get("report") or {}
-names = {"sej": "セブン-イレブン", "fam": "ファミリーマート", "law": "ローソン"}
+names = {"sej": "セブン-イレブン", "fam": "ファミリーマート", "law": "ローソン", "sukiya": "すき家"}
 ok = True
 print(f"更新日時: {d.get('updated')}  掲載: {len(items)}件")
 for k, n in names.items():
     r = report.get(k) or {}
     print(f"  {n}: 一覧 {r.get('listed', 0)}件 / 追加 {r.get('added', 0)}件 / 販売終了 {r.get('ended', 0)}件 / 取得失敗 {r.get('failed', 0)}件")
+    if r.get("warning"):
+        print(f"  ! {n}: {r['warning']}")
+    if k == "sukiya":
+        # 外食はPDF・メニューページが読めなくても前回のデータを残すので、更新は止めない
+        if r.get("not_on_menu"):
+            print(f"    公式メニューページに無いため載せなかったメニュー: {len(r['not_on_menu'])}件（{'、'.join(r['not_on_menu'][:10])}…）")
+        if r.get("no_price"):
+            print(f"    価格が分からないサイズ: {r['no_price']}件")
+        continue
     if not r.get("listed"):
         print(f"  ! {n} の一覧が取得できていません", file=sys.stderr)
         ok = False

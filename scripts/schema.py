@@ -3,13 +3,14 @@
 コンビニに加えて、将来は外食チェーン（牛丼・定食・ハンバーガーなど）も同じ形で入れる。
 
 商品1件の項目
-  id              商品ID。今のコンビニは "sej:091816" のような形のまま（お気に入り・トレーの保存に使うので変えない）
+  id              商品ID。コンビニは "sej:091816"、すき家は "sukiya:牛丼:並盛"（メニュー名:サイズ）
   n               商品名
   business_type   業態: "convenience"（コンビニ） / "restaurant"（外食）
-  chain           チェーン: "seven" / "familymart" / "lawson"（外食は将来 "yoshinoya" など）
+  chain           チェーン: "seven" / "familymart" / "lawson" / "sukiya"
   store_category  店の種類: "コンビニ" / "牛丼" / "定食" / "ハンバーガー" など
   base_item_id    ベースのメニューID。サイズ違い・トッピング違いを同じIDでまとめる（コンビニは id と同じ）
-  variant         バリエーション: "並" / "大盛" / "チーズトッピング" など（コンビニは ""）
+  variant         バリエーション: "並盛" / "大盛" / "チーズトッピング" など（コンビニは ""）
+  vo              同じ base_item_id の中での並び順（公式の表の順。コンビニはなし）
   source_type     データ取得元の形式: "html" / "pdf" / "image" など
   fetched_at      栄養成分を公式から読んだ日（YYYY-MM-DD）
   g               ジャンル: rice / bento / chicken / salad / sweet / drink
@@ -22,7 +23,8 @@
   end, chk        販売終了の可能性・要確認（サイトに出さない）
   tags            バッジ
 
-ファイル全体には chains（チェーン表）を持つ。表示名などはここから引く。
+ファイル全体には chains（チェーン表）を持つ。表示名・注意書き（note）などはここから引く。
+sources には、PDFなどまとめて公開されているデータの取得元と、前回の更新日・ハッシュを残す。
 """
 
 SCHEMA = 3
@@ -32,6 +34,8 @@ CHAINS = {
     "seven":      {"name": "セブン-イレブン",  "business_type": "convenience", "store_category": "コンビニ"},
     "familymart": {"name": "ファミリーマート", "business_type": "convenience", "store_category": "コンビニ"},
     "lawson":     {"name": "ローソン",         "business_type": "convenience", "store_category": "コンビニ"},
+    "sukiya":     {"name": "すき家",           "business_type": "restaurant",  "store_category": "牛丼",
+                   "note": "店舗によって、お取り扱いメニューや価格が異なる場合があります。価格は店内の価格です。"},
 }
 
 # 取得スクリプトの中の記号（id の頭の部分）→ chain

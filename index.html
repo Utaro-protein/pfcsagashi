@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PFCさがし</title>
-<meta name="claude:search" content="セブン-イレブン・ファミリーマート・ローソンの商品を、自分で決めたカロリーとPFC（たんぱく質・脂質・炭水化物）に近い順で探せるサイト。目標を入力すると一致度つきのカードが並び、高たんぱく・低脂質・低カロリーのバッジ、店・地域・ジャンルで絞り込み、トレーで1食の合計を確認したり、目標に合う2品・3品の組み合わせを提案してもらえる。商品データは公式サイトの掲載情報から週2回自動更新。黄色を基調にした明るいデザイン。ダイエット飯検索、PFC計算、マクロ検索ツール。">
+<meta name="claude:search" content="セブン-イレブン・ファミリーマート・ローソンの商品とすき家のメニューを、自分で決めたカロリーとPFC（たんぱく質・脂質・炭水化物）に近い順で探せるサイト。目標を入力すると一致度つきのカードが並び、高たんぱく・低脂質・低カロリーのバッジ、店・地域・ジャンルで絞り込み、トレーで1食の合計を確認したり、目標に合う2品・3品の組み合わせを提案してもらえる。商品データは公式サイトの掲載情報から週2回自動更新。黄色を基調にした明るいデザイン。ダイエット飯検索、PFC計算、マクロ検索ツール。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
@@ -124,6 +124,9 @@ th:first-child,td:first-child{text-align:left}
 .flag.endf{background:#555}
 .card.ended{opacity:.6}
 .tagrow{display:flex;flex-wrap:wrap;gap:6px}
+.vars{display:flex;flex-wrap:wrap;gap:5px}.vars button{min-height:34px;padding:2px 10px;border-radius:999px;border:2px solid var(--line);background:#fff;font:inherit;font-size:13px;font-weight:700;cursor:pointer;color:inherit}
+.vars button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.vt{font-size:.8em;font-weight:700;opacity:.75}
 .tag{font-size:13px;font-weight:700;border-radius:999px;padding:2px 10px;color:#fff;background:var(--P)}
 .tag.b1{background:#f0a500;color:#1d1a16}.tag.b2{background:var(--C)}
 .src{font-size:14px;color:var(--mute);text-decoration:underline;text-underline-offset:3px;padding:6px 0}
@@ -152,6 +155,7 @@ nav .logo{min-height:44px}
   .card .kc b{font-size:22px}
   .card .pfc div{padding:3px 6px;font-size:12px}.card .pfc b{font-size:15px}
   .card .act{flex-direction:row;align-items:center;gap:8px}
+  .vars button{font-size:12px;padding:2px 8px}
   .card .act .src{flex:none;font-size:13px}
   .card .act .add{flex:1}
   .card .lg{display:none}
@@ -239,6 +243,7 @@ nav .logo{min-height:44px}
     <label class="chk"><input type="checkbox" id="showEnd"> 販売終了の可能性がある商品も表示</label>
     </details>
     <p class="notice" id="famNote" hidden>ファミマは公式に栄養成分が公開されている商品のみ掲載しています</p>
+    <p class="notice" id="chainNote" hidden></p>
     <div class="grid" id="list" style="margin-top:10px"></div>
     <div style="text-align:center;margin-top:20px"><button class="btn" id="more" hidden>もっと見る</button></div>
   </div>
@@ -284,11 +289,12 @@ nav .logo{min-height:44px}
 {
 // 誤り報告の受付先。Googleフォームなどのアドレスができたら、ここを書き換える（https:// で始まるものだけ使われる）
 const REPORT_URL='REPORT_URL_HERE';
-const G={rice:{l:'おにぎり・パン',bg:'#ffe9b0'},bento:{l:'弁当・麺',bg:'#ffd9c2'},chicken:{l:'チキン・おかず',bg:'#ffe2b8'},salad:{l:'サラダ・スープ',bg:'#dff0c8'},sweet:{l:'スイーツ',bg:'#ffd6e0'},drink:{l:'ヨーグルト・ドリンク',bg:'#d8e8ff'}};
+const G={rice:{l:'おにぎり・パン・ごはん',bg:'#ffe9b0'},bento:{l:'弁当・麺・丼',bg:'#ffd9c2'},chicken:{l:'チキン・おかず',bg:'#ffe2b8'},salad:{l:'サラダ・スープ',bg:'#dff0c8'},sweet:{l:'スイーツ',bg:'#ffd6e0'},drink:{l:'ヨーグルト・ドリンク',bg:'#d8e8ff'}};
 // チェーン表（products.json の chains が優先。古いデータのときの予備）
-let CHAINS={seven:{name:'セブン-イレブン',business_type:'convenience',store_category:'コンビニ'},familymart:{name:'ファミリーマート',business_type:'convenience',store_category:'コンビニ'},lawson:{name:'ローソン',business_type:'convenience',store_category:'コンビニ'}};
+let CHAINS={seven:{name:'セブン-イレブン',business_type:'convenience',store_category:'コンビニ'},familymart:{name:'ファミリーマート',business_type:'convenience',store_category:'コンビニ'},lawson:{name:'ローソン',business_type:'convenience',store_category:'コンビニ'},sukiya:{name:'すき家',business_type:'restaurant',store_category:'牛丼',note:'店舗によって、お取り扱いメニューや価格が異なる場合があります。価格は店内の価格です。'}};
 const OLD_CHAIN={sej:'seven',fam:'familymart',law:'lawson'};  // 以前の記号 → chain
-const ST={all:'すべて',seven:'セブン-イレブン',familymart:'ファミリーマート',lawson:'ローソン',fav:'♥ お気に入り'};
+// 「お店」の絞り込み。チェーン表から作る（コンビニ → 外食の順）
+let ST={};const buildST=()=>{const c=Object.entries(CHAINS).sort((a,b)=>(a[1].business_type==='restaurant')-(b[1].business_type==='restaurant'));ST={all:'すべて',...Object.fromEntries(c.map(([k,v])=>[k,v.name])),fav:'♥ お気に入り'}};buildST();
 const TAGS=['高たんぱく','低脂質','低カロリー'];
 const REG=['北海道','東北','関東','甲信越','北陸','東海','関西','中国','四国','九州','沖縄'];
 const PRE=[
@@ -312,11 +318,15 @@ if(OLD_CHAIN[S.store])S.store=OLD_CHAIN[S.store];if(!ST[S.store])S.store='all';i
 let ITEMS=[],DATA={},shown=PAGE;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({S}))}catch(e){}};
 const byId=id=>ITEMS.find(x=>x.id===id);
+// サイズ違い（外食の並・大盛など）は同じ base_item_id。お気に入りはメニュー単位（コンビニは id と同じ）
+const favKey=it=>it.base_item_id||it.id;
+const vname=it=>it.n+(it.variant?`（${it.variant}）`:'');
+const vsel={};  // メニューごとに選んだサイズ（base_item_id → id）
 const storeKey=it=>it.chain;
 // 商品を画面で使う形にそろえる（古い形式 schema 2 のデータにも対応）
 const NAME_CHAIN={'セブン-イレブン':'seven','ファミリーマート':'familymart','ローソン':'lawson'};
 function normItem(it){if(!it||!it.id)return null;const chain=it.chain||NAME_CHAIN[it.s]||OLD_CHAIN[it.id.split(':')[0]];
-  return {...it,chain,business_type:it.business_type||'convenience',base_item_id:it.base_item_id||it.id,variant:it.variant||'',cname:CHAINS[chain]?.name||chain}}
+  return {...it,chain,business_type:it.business_type||'convenience',base_item_id:it.base_item_id||it.id,variant:it.variant||'',vo:+it.vo||0,cname:CHAINS[chain]?.name||chain}}
 const today=new Date();const daysAgo=d=>{const [y,m,dd]=String(d).split('-').map(Number);return (new Date(today.getFullYear(),today.getMonth(),today.getDate())-new Date(y,m-1,dd))/864e5};
 // 公式の発売日（例「2026年12月17日（木）以降順次発売」「12月22日発売」）から、発売後の日数を出す
 const t0=new Date(today.getFullYear(),today.getMonth(),today.getDate());
@@ -356,7 +366,7 @@ const KINDS=[
 ['gratin',/グラタン|ドリア|チーズ焼/,'グラタン'],
 ['pasta',/パスタ|スパゲ|ペンネ|ナポリタン|カルボナーラ|ペペロンチーノ|ボロネーゼ|ミートソース|ラザニア/,'パスタ'],
 ['noodle',/ラーメン|らーめん|中華そば|担々|坦々|タンメン|麺|うどん|そば|蕎麦|そうめん|冷麺|ちゃんぽん|焼そば|焼きそば/,'麺'],
-['bento',/弁当|幕の内|御膳|ごはん|御飯|ご飯|めし|飯|プレート|セット/,'お弁当'],
+['bento',/弁当|幕の内|御膳|定食|朝食|ごはん|御飯|ご飯|めし|飯|プレート|セット/,'お弁当'],
 ['pack',/サラダチキン|サラダフィッシュ|チキンバー/,'サラダチキン'],
 ['soup',/(?<!出)汁|みそ汁|味噌汁|豚汁|スープ|ポタージュ|鍋|シチュー|チゲ|ボルシチ|ミネストローネ/,'スープ'],
 ['oden',/おでん|はんぺん|ちくわ|がんも|こんにゃく/,'おでん'],
@@ -429,7 +439,12 @@ const art=it=>{let s=artCache.get(it.id);if(s)return s;const k=artKind(it),c=art
 const regTxt=it=>it.ra?it.ra:!it.r||!it.r.length?'全国':it.r.length>=9?REG.filter(r=>!it.r.includes(r)).join('・')+'以外':it.r.join('・');
 
 function filtered(){const q=S.q.trim().toLowerCase();
-  return ITEMS.filter(it=>(S.showEnd||!it.end)&&(!S.newOnly||isNew(it))&&(S.store==='all'||(S.store==='fav'?S.fav.includes(it.id):storeKey(it)===S.store))&&(!S.genre||it.g===S.genre)&&(!S.tag||(S.tag==='any'?(it.tags||[]).length>0:(it.tags||[]).includes(S.tag)))&&(!S.region||!it.r||!it.r.length||it.r.includes(S.region))&&(!S.maxy||(it.y&&it.y<=+S.maxy))&&(!q||it.n.toLowerCase().includes(q)))}
+  return ITEMS.filter(it=>(S.showEnd||!it.end)&&(!S.newOnly||isNew(it))&&(S.store==='all'||(S.store==='fav'?S.fav.includes(favKey(it)):storeKey(it)===S.store))&&(!S.genre||it.g===S.genre)&&(!S.tag||(S.tag==='any'?(it.tags||[]).length>0:(it.tags||[]).includes(S.tag)))&&(!S.region||!it.r||!it.r.length||it.r.includes(S.region))&&(!S.maxy||(it.y&&it.y<=+S.maxy))&&(!q||it.n.toLowerCase().includes(q)))}
+// 同じメニューのサイズ違いを1つにまとめる。表示するのは、選んだサイズか、並び順でいちばん上のサイズ
+function groups(list){const m=new Map();for(const it of list){const k=favKey(it);(m.get(k)||m.set(k,[]).get(k)).push(it)}
+  return [...m.values()].map(vs=>{vs.sort((a,b)=>a.vo-b.vo);const best=sorted(vs)[0],sel=vs.find(v=>v.id===vsel[favKey(vs[0])]);return {vs,best,it:sel||best}})}
+// 並び順は各メニューの「いちばん上のサイズ」で決める（サイズを切り替えてもカードの位置は動かない）
+function sortedGroups(list){const gs=groups(list),ord=new Map(sorted(gs.map(g=>g.best)).map((it,i)=>[it.id,i]));return gs.sort((a,b)=>ord.get(a.best.id)-ord.get(b.best.id))}
 function sorted(list){const f={match:(a,b)=>score(b)-score(a)||b.p-a.p,p:(a,b)=>b.p-a.p,k:(a,b)=>a.k-b.k,f:(a,b)=>a.f-b.f,cospa:(a,b)=>(b.y?b.p/b.y:0)-(a.y?a.p/a.y:0),y:(a,b)=>(a.y||1e9)-(b.y||1e9)}[S.sort]||((a,b)=>0);
   return list.slice().sort((a,b)=>(a.end-b.end)||f(a,b))}
 
@@ -453,13 +468,14 @@ function buildTargetInputs(){
 }
 function syncInputs(){for(const[k]of FIELDS){$('t-'+k).value=S.t[k];$('r-'+k).value=S.t[k]||0}$('pmore').checked=S.pMore;$('kauto').checked=S.kAuto;$('kunder').checked=S.kUnder;$('showEnd').checked=S.showEnd;$('newOnly').checked=!!S.newOnly;$('q').value=S.q;$('sort').value=S.sort;$('maxy').value=S.maxy;$('region').value=S.region}
 
-function card(it){const sc=score(it),inT=S.tray.includes(it.id),fav=S.fav.includes(it.id);
+function card(g){const it=g.it,sc=score(it),inT=S.tray.includes(it.id),fav=S.fav.includes(favKey(it));
   return `<article class="card${it.end?' ended':''}"><div style="position:relative"><button class="pic" data-open="${esc(it.id)}" aria-label="${esc(it.n)}の詳細">${art(it)}</button>
   <span class="match"><span class="ring" style="--v:${Math.max(sc,0)}"><b>${Math.max(sc,0)}</b></span><span>一致度</span></span>
-  <button class="fav" data-fav="${esc(it.id)}" aria-pressed="${fav}" aria-label="お気に入り">${fav?'♥':'♡'}</button>
+  <button class="fav" data-fav="${esc(favKey(it))}" aria-pressed="${fav}" aria-label="お気に入り">${fav?'♥':'♡'}</button>
   ${it.end?'<span class="flag endf">販売終了の可能性</span>':isNew(it)?'<span class="flag">NEW</span>':''}</div>
   <div class="body"><div class="meta"><span>${esc(it.cname)}</span><span>${esc(regTxt(it))}</span></div>
   <h3>${esc(it.n)}</h3>
+  ${g.vs.length>1||it.variant?`<div class="vars" role="group" aria-label="サイズ">${g.vs.map(v=>`<button data-var="${esc(v.id)}" aria-pressed="${v.id===it.id}">${esc(v.variant||'通常')}</button>`).join('')}</div>`:''}
   <div class="tagrow">${(it.tags||[]).map(t=>`<span class="tag b${TAGS.indexOf(t)}">${esc(t)}</span>`).join('')}</div>
   <div class="kc"><span><b>${fmt(it.k)}</b> kcal</span><span class="yen">${yen(it.y)}</span></div>
   <div class="pfc"><div><span class="dot" style="background:var(--P)"></span>P<b>${fmt(it.p)}g</b></div><div><span class="dot" style="background:var(--F)"></span>F<b>${fmt(it.f)}g</b></div><div><span class="dot" style="background:var(--C)"></span>C<b>${fmt(it.c)}g</b></div></div>
@@ -469,14 +485,16 @@ function card(it){const sc=score(it),inT=S.tray.includes(it.id),fav=S.fav.includ
 function renderList(){
   const list=sorted(filtered());
   $('famNote').hidden=S.store!=='familymart';
+  {const n=CHAINS[S.store]?.note;$('chainNote').hidden=!n;$('chainNote').textContent=n?`${CHAINS[S.store].name}：${n}`:''}
+  const gs=sortedGroups(list);
   {const n=[S.genre,S.tag,S.region,S.maxy,S.newOnly,S.showEnd].filter(Boolean).length;$('fltSum').firstElementChild.textContent=n?`絞り込み（${n}件選択中）`:'絞り込み'}
   $('stores').innerHTML=Object.entries(ST).map(([k,l])=>`<button class="chip" data-store="${k}" aria-pressed="${S.store===k}">${l}</button>`).join('');
   $('genres').innerHTML=[['','全ジャンル'],...Object.entries(G).map(([k,v])=>[k,v.l])].map(([k,l])=>`<button class="chip" data-genre="${k}" aria-pressed="${S.genre===k}">${l}</button>`).join('');
   $('tags').innerHTML=[['','バッジに関係なく表示'],['any','バッジ付きだけ'],...TAGS.map(t=>[t,t+'だけ'])].map(([k,l])=>`<button class="chip" data-tag="${k}" aria-pressed="${S.tag===k}">${l}</button>`).join('');
-  $('resTitle').textContent=S.sort==='match'?`目標に近い商品 ${list.length.toLocaleString('ja-JP')}件`:`${list.length.toLocaleString('ja-JP')}件の商品`;
+  $('resTitle').textContent=S.sort==='match'?`目標に近い商品 ${gs.length.toLocaleString('ja-JP')}件`:`${gs.length.toLocaleString('ja-JP')}件の商品`;
   if(!ITEMS.length)return;
-  $('list').innerHTML=list.length?list.slice(0,shown).map(card).join(''):'<div class="empty">条件に合う商品がありません。予算やジャンル、新商品だけの絞り込みをゆるめてみてください。</div>';
-  $('more').hidden=list.length<=shown;$('more').textContent=`もっと見る（残り${(list.length-shown).toLocaleString('ja-JP')}件）`;
+  $('list').innerHTML=gs.length?gs.slice(0,shown).map(card).join(''):'<div class="empty">条件に合う商品がありません。予算やジャンル、新商品だけの絞り込みをゆるめてみてください。</div>';
+  $('more').hidden=gs.length<=shown;$('more').textContent=`もっと見る（残り${(gs.length-shown).toLocaleString('ja-JP')}件）`;
 }
 
 function meter(l,v,t,c){const mx=Math.max(v,+t||0,1)*1.15;
@@ -485,7 +503,7 @@ function renderTray(){const items=S.tray.map(byId).filter(Boolean);
   const sum=items.reduce((a,it)=>({k:a.k+it.k,p:a.p+it.p,f:a.f+it.f,c:a.c+it.c,y:a.y+(it.y||0)}),{k:0,p:0,f:0,c:0,y:0});
   $('meters').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:baseline"><h3>合計 ${items.length}品</h3><span class="r" style="font-size:22px;font-weight:800">${sum.y.toLocaleString('ja-JP')}円</span></div>`+
     (items.length?`<p class="small">合計の一致度 <b class="pos">${score(sum)}</b></p>`:'')+FIELDS.map(([k,l,u,,,c])=>meter(`${l}（${u}）`,sum[k],S.t[k],c)).join('');
-  $('trayList').innerHTML=items.length?items.map(it=>`<div class="row"><span class="nm">${esc(it.n)}<br><span class="small">${esc(it.cname)}・${fmt(it.k)}kcal・P${fmt(it.p)}</span></span><button class="x" data-tray="${esc(it.id)}" aria-label="${esc(it.n)}を出す">×</button></div>`).join('')+'<div style="margin-top:10px"><button class="btn" id="clear">トレーを空にする</button></div>':'<p class="small" style="margin-top:10px">まだ何も入っていません。</p>';
+  $('trayList').innerHTML=items.length?items.map(it=>`<div class="row"><span class="nm">${esc(vname(it))}<br><span class="small">${esc(it.cname)}・${fmt(it.k)}kcal・P${fmt(it.p)}</span></span><button class="x" data-tray="${esc(it.id)}" aria-label="${esc(vname(it))}を出す">×</button></div>`).join('')+'<div style="margin-top:10px"><button class="btn" id="clear">トレーを空にする</button></div>':'<p class="small" style="margin-top:10px">まだ何も入っていません。</p>';
   const fab=$('fab');fab.textContent=`トレー ${items.length}品 ・ ${Math.round(sum.k)}kcal ・ P${fmt(sum.p)}g`;fab.classList.toggle('show',items.length>0);
 }
 let comboTimer=0;
@@ -523,20 +541,22 @@ function calcCombos(){
   const used=new Set(),pick=[];
   for(const r of res){if(r[1].filter(it=>used.has(it.id)).length>=n-1)continue;pick.push(r);r[1].forEach(it=>used.add(it.id));if(pick.length===4)break}
   $('combos').style.opacity=1;
-  $('combos').innerHTML=pick.length?pick.map(([sc,arr,s])=>`<div class="combo"><span class="sc">${sc}</span><span class="t">${arr.map(it=>`<b>${esc(it.n)}</b>${S.same?'':`（${esc(it.cname)}）`}`).join(' ＋ ')}<br><span class="small">${S.same?esc(arr[0].cname)+'・':''}${Math.round(s.k)}kcal・P${fmt(s.p)} F${fmt(s.f)} C${fmt(s.c)}・${arr.reduce((t,it)=>t+(it.y||0),0).toLocaleString('ja-JP')}円</span></span><button class="btn" data-combo="${arr.map(it=>esc(it.id)).join(',')}">トレーへ</button></div>`).join(''):'<p class="small">組み合わせを作れる商品がありません。絞り込みをゆるめてみてください。</p>';
+  $('combos').innerHTML=pick.length?pick.map(([sc,arr,s])=>`<div class="combo"><span class="sc">${sc}</span><span class="t">${arr.map(it=>`<b>${esc(vname(it))}</b>${S.same?'':`（${esc(it.cname)}）`}`).join(' ＋ ')}<br><span class="small">${S.same?esc(arr[0].cname)+'・':''}${Math.round(s.k)}kcal・P${fmt(s.p)} F${fmt(s.f)} C${fmt(s.c)}・${arr.reduce((t,it)=>t+(it.y||0),0).toLocaleString('ja-JP')}円</span></span><button class="btn" data-combo="${arr.map(it=>esc(it.id)).join(',')}">トレーへ</button></div>`).join(''):'<p class="small">組み合わせを作れる商品がありません。絞り込みをゆるめてみてください。</p>';
 }
 
 function openDetail(id){const it=byId(id);if(!it)return;const sc=score(it);
   const rows=FIELDS.map(([k,l,u])=>{const t=S.t[k];const d=t===''?'':it[k]-t;return `<tr><td>${l}</td><td>${fmt(it[k])}${u}</td><td>${t===''?'—':fmt(+t)+u}</td><td>${d===''?'—':(d>0?'+':'')+fmt(d)}</td></tr>`}).join('');
-  $('dbody').innerHTML=`<div class="dpic">${art(it)}</div><div class="dc"><div class="meta"><span>${esc(it.cname)}</span><span>${esc(G[it.g]?.l||'')}</span></div><h2 style="font-size:24px;margin:6px 0">${esc(it.n)}</h2>
+  $('dbody').innerHTML=`<div class="dpic">${art(it)}</div><div class="dc"><div class="meta"><span>${esc(it.cname)}</span><span>${esc(G[it.g]?.l||'')}</span></div><h2 style="font-size:24px;margin:6px 0">${esc(it.n)}${it.variant?` <span class="vt">${esc(it.variant)}</span>`:''}</h2>
   <p><b class="r" style="font-size:22px">${yen(it.y)}</b>（税込）　一致度 <b class="pos">${Math.max(sc,0)}</b>${it.y?`　100円あたりP ${fmt(it.p/it.y*100)}g`:''}</p>
-  <p class="small">販売地域：${esc(regTxt(it))}${it.d?`　／　${esc(it.d)}`:''}${it.end?'　／　最新の公式一覧に見当たりません（販売終了の可能性）':''}</p>
+  <p class="small">販売地域：${esc(regTxt(it))}${it.d?`　／　${esc(it.d)}`:''}${it.end?'　／　最新の公式一覧に見当たりません（販売終了の可能性）':''}${CHAINS[it.chain]?.note?`<br>${esc(CHAINS[it.chain].note)}`:''}</p>
   <table><thead><tr><th>成分</th><th>この商品</th><th>目標</th><th>差</th></tr></thead><tbody>${rows}</tbody></table>
   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="btn dk" data-tray="${esc(it.id)}">${S.tray.includes(it.id)?'トレーから出す':'トレーに入れる'}</button><a class="btn" style="text-decoration:none;display:inline-flex;align-items:center" href="${esc(it.url)}" target="_blank" rel="noopener">${esc(it.cname)}公式ページで見る</a><button class="btn" id="dclose">閉じる</button></div></div>`;
   $('dlg').showModal();
 }
 
-function update(){renderTarget();renderList();renderTray();renderCombos();save();window.claude?.hot?.snapshot?.(()=>({S}))}
+let lastT='';
+function update(){const t=JSON.stringify(S.t);if(t!==lastT){lastT=t;for(const k in vsel)delete vsel[k]}  // 目標を変えたら、いちばん近いサイズに戻す
+  renderTarget();renderList();renderTray();renderCombos();save();window.claude?.hot?.snapshot?.(()=>({S}))}
 
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.pre!=null){const p=PRE[d.pre];S.t={k:p.k,p:p.p,f:p.f,c:p.c};syncInputs();shown=PAGE;update()}
@@ -544,6 +564,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(d.genre!=null){S.genre=d.genre;shown=PAGE;update()}
   else if(d.tag!=null){S.tag=d.tag;shown=PAGE;update()}
   else if(d.cn){S.cn=+d.cn;save();renderCombos()}
+  else if(d.var){const it=byId(d.var);if(it){vsel[favKey(it)]=it.id;renderList()}}
   else if(d.fav){S.fav=S.fav.includes(d.fav)?S.fav.filter(x=>x!==d.fav):[...S.fav,d.fav];update()}
   else if(d.tray){S.tray=S.tray.includes(d.tray)?S.tray.filter(x=>x!==d.tray):[...S.tray,d.tray];update();if($('dlg').open)openDetail(d.tray)}
   else if(d.open)openDetail(d.open);
@@ -564,15 +585,16 @@ $('sort').addEventListener('change',e=>{S.sort=e.target.value;shown=PAGE;update(
 $('maxy').addEventListener('change',e=>{S.maxy=e.target.value;shown=PAGE;update()});
 $('region').addEventListener('change',e=>{S.region=e.target.value;shown=PAGE;update()});
 $('region').insertAdjacentHTML('beforeend',REG.map(r=>`<option value="${r}">${r}</option>`).join(''));
-addEventListener('claude:export',e=>e.detail.setRows('#list',sorted(filtered()).map(it=>({'商品':it.n,'お店':it.cname,'ジャンル':G[it.g]?.l,'価格（税込）':it.y?it.y+'円':'','kcal':it.k,'P':it.p,'F':it.f,'C':it.c,'特徴':(it.tags||[]).join('・'),'販売地域':regTxt(it),'一致度':score(it),'公式ページ':it.url}))));
+addEventListener('claude:export',e=>e.detail.setRows('#list',sorted(filtered()).map(it=>({'商品':vname(it),'お店':it.cname,'ジャンル':G[it.g]?.l,'価格（税込）':it.y?it.y+'円':'','kcal':it.k,'P':it.p,'F':it.f,'C':it.c,'特徴':(it.tags||[]).join('・'),'販売地域':regTxt(it),'一致度':score(it),'公式ページ':it.url}))));
 
 buildTargetInputs();
 const start=d=>{if(d&&d.S)S={...S,...d.S};syncInputs();update();
   fetch('products.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{
-    DATA=j;if(j.chains)CHAINS={...CHAINS,...j.chains};const dup=new Set();ITEMS=(j.items||[]).map(normItem).filter(it=>it&&it.id&&it.n&&G[it.g]&&!it.chk&&CHAINS[it.chain]).filter(it=>{const k=it.chain+'|'+it.n+'|'+it.k;if(dup.has(k))return false;dup.add(k);return true}).map(it=>({...it,end:!!it.end,y:+it.y||0}));
+    DATA=j;if(j.chains)CHAINS={...CHAINS,...j.chains};buildST();if(!ST[S.store])S.store='all';const dup=new Set();ITEMS=(j.items||[]).map(normItem).filter(it=>it&&it.id&&it.n&&G[it.g]&&!it.chk&&CHAINS[it.chain]).filter(it=>{const k=it.chain+'|'+it.n+'|'+it.variant+'|'+it.k;if(dup.has(k))return false;dup.add(k);return true}).map(it=>({...it,end:!!it.end,y:+it.y||0}));
     const live=ITEMS.filter(it=>!it.end).length;
     const badged=ITEMS.filter(it=>!it.end&&(it.tags||[]).length).length;
-    $('status').textContent=`3社の公式サイトの商品 ${live.toLocaleString('ja-JP')}件（うちバッジ付き ${badged.toLocaleString('ja-JP')}件・${j.updated||''}更新）`;
+    const live1=new Set(ITEMS.filter(it=>!it.end).map(it=>it.chain)),used=Object.keys(ST).filter(c=>live1.has(c)).map(c=>CHAINS[c].name);
+    $('status').textContent=`${used.join('・')}の公式サイトの商品 ${live.toLocaleString('ja-JP')}件（うちバッジ付き ${badged.toLocaleString('ja-JP')}件・${j.updated||''}更新）`;
     $('upd').textContent=j.updated||'—';
     S.tray=S.tray.filter(id=>byId(id));update();
   }).catch(()=>{$('status').textContent='商品データを読み込めませんでした。時間をおいて開き直してください。'})};
