@@ -15,6 +15,13 @@ for k, n in names.items():
     if not r.get("listed"):
         print(f"  ! {n} の一覧が取得できていません", file=sys.stderr)
         ok = False
+rb = d.get("robots") or {}
+if rb:
+    print("\n| サイト | robots.txt | Crawl-delay | 禁止のため取得しなかったURL |\n|---|---|---|---|")
+    for h, v in rb.items():
+        print(f"| {h} | {v.get('robots')}（HTTP {v.get('http')}） | {v.get('crawl_delay') or '指定なし'} | {v.get('blocked', 0)}件 |")
+        for u in v.get("blocked_urls") or []:
+            print(f"|  | {u} |  |  |")
 flagged = d.get("flagged") or []
 print(f"\n要確認で非表示: {len(flagged)}件（表示kcalと P×4＋F×9＋C×4 の差が20%以上かつ20kcal以上）")
 if flagged:

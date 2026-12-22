@@ -70,6 +70,7 @@ nav a.l:hover{background:color-mix(in srgb,var(--sunink) 10%,transparent)}
 .fav{position:absolute;right:10px;top:10px;width:44px;height:44px;border-radius:50%;border:0;background:var(--card);font-size:20px;line-height:1;color:var(--mute);box-shadow:0 2px 6px #0002}
 .fav[aria-pressed=true]{color:var(--tom)}
 .body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:8px;flex:1}
+.notice{margin:12px 0 0;padding:10px 14px;border-radius:12px;background:var(--soft);font-size:14px}
 .meta{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mute)}.meta span:first-child{flex:none}.meta span:last-child{text-align:right}
 .kc{display:flex;align-items:baseline;justify-content:space-between}
 .kc b{font:800 26px "M PLUS Rounded 1c"}
@@ -200,6 +201,7 @@ th:first-child,td:first-child{text-align:left}
     </details>
     <label class="chk"><input type="checkbox" id="newOnly"> 新商品（発売から1週間以内・NEW）だけ表示</label>
     <label class="chk"><input type="checkbox" id="showEnd"> 販売終了の可能性がある商品も表示</label>
+    <p class="notice" id="famNote" hidden>ファミマは公式に栄養成分が公開されている商品のみ掲載しています</p>
     <div class="grid" id="list" style="margin-top:10px"></div>
     <div style="text-align:center;margin-top:20px"><button class="btn" id="more" hidden>もっと見る</button></div>
   </div>
@@ -422,6 +424,7 @@ function card(it){const sc=score(it),inT=S.tray.includes(it.id),fav=S.fav.includ
 
 function renderList(){
   const list=sorted(filtered());
+  $('famNote').hidden=S.store!=='fam';
   $('stores').innerHTML=Object.entries(ST).map(([k,l])=>`<button class="chip" data-store="${k}" aria-pressed="${S.store===k}">${l}</button>`).join('');
   $('genres').innerHTML=[['','全ジャンル'],...Object.entries(G).map(([k,v])=>[k,v.l])].map(([k,l])=>`<button class="chip" data-genre="${k}" aria-pressed="${S.genre===k}">${l}</button>`).join('');
   $('tags').innerHTML=[['','バッジに関係なく表示'],['any','バッジ付きだけ'],...TAGS.map(t=>[t,t+'だけ'])].map(([k,l])=>`<button class="chip" data-tag="${k}" aria-pressed="${S.tag===k}">${l}</button>`).join('');

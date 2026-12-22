@@ -9,27 +9,90 @@
   python3 update.py --data products.json [--delay 1.0] [--max-detail 1500] [--only sej,fam,law]
 
 取得するのは商品名・価格・発売日・販売地域・栄養成分・公式URLだけ。写真や説明文は取らない。
+毎回 robots.txt を確認し、禁止されたURLは取得しない。Crawl-delay があればそれに従う。
 """
-import argparse, datetime, html, json, re, subprocess, sys, time
+import argparse, datetime, html, json, re, subprocess, sys, time, urllib.parse, urllib.robotparser
 
 UA = "Mozilla/5.0 (compatible; PFCsagashi-updater/1.0; personal non-commercial)"
 STORES = {"sej": "セブン-イレブン", "fam": "ファミリーマート", "law": "ローソン"}
 KEEP_ENDED_DAYS = 28
 KEEP_SKIP_DAYS = 90
 
+# ---------- robots.txt ----------
+# 更新のたびに各サイトの robots.txt を読み、禁止（Disallow）されたURLは取得しない。
+# Crawl-delay の指定があれば、それより速くは取得しない。
+ROBOT_TOKEN = "PFCsagashi-updater"  # robots.txt の User-agent と照らし合わせる名前
+ROBOTS = {}     # host -> RobotFileParser（読めなかったときは None = そのサイトは今回取得しない）
+ROBOT_LOG = {}  # host -> 結果（products.json と実行ログに残す）
+
+def _curl(url):
+    r = subprocess.run(["curl", "-sS", "-L", "--max-time", "40", "-A", UA, "-w", "\n%{http_code}", url],
+                       capture_output=True)
+    body, _, code = r.stdout.decode("utf-8", "ignore").rpartition("\n")
+    return r.returncode, code, body
+
+def robots_for(host):
+    if host in ROBOTS:
+        return ROBOTS[host]
+    rc, code, body = 1, "", ""
+    for attempt in range(3):
+        rc, code, body = _curl(f"https://{host}/robots.txt")
+        if rc == 0 and not code.startswith("5"):
+            break
+        time.sleep(3 * (attempt + 1))
+    _last[0] = time.time()
+    text = body.lstrip("\ufeff \r\n")
+    rp = urllib.robotparser.RobotFileParser()
+    if rc == 0 and code == "200" and not text.startswith("<"):
+        rp.parse(text.splitlines())
+        state = "あり"
+    elif rc == 0 and (code.startswith("4") or code == "200"):
+        rp.parse([])  # robots.txt が無い（404 など）＝ 制限なし
+        state = "なし"
+    else:
+        rp = None     # サーバーエラー・接続できない ＝ 安全のため今回は取得しない
+        state = "読めず（今回は取得しない）"
+    cd = None
+    if rp:
+        cd = rp.crawl_delay(ROBOT_TOKEN)
+        rr = rp.request_rate(ROBOT_TOKEN)
+        if rr and rr.requests:
+            cd = max(cd or 0, rr.seconds / rr.requests)
+    ROBOTS[host] = rp
+    ROBOT_LOG[host] = {"robots": state, "http": code, "crawl_delay": cd, "blocked": 0, "blocked_urls": []}
+    print(f"  robots.txt {host}: {state}（HTTP {code}）" + (f" Crawl-delay {cd}秒" if cd else ""), flush=True)
+    return rp
+
+def allowed(url):
+    host = urllib.parse.urlsplit(url).netloc
+    rp = robots_for(host)
+    ok = rp is not None and rp.can_fetch(ROBOT_TOKEN, url)
+    if not ok:
+        log = ROBOT_LOG[host]
+        log["blocked"] += 1
+        if len(log["blocked_urls"]) < 20:
+            log["blocked_urls"].append(url)
+        if rp is not None:
+            print(f"  - robots.txt で禁止のため取得しません: {url}", flush=True)
+    return ok
+
+def blocked_count(host_part):
+    return sum(v["blocked"] for h, v in ROBOT_LOG.items() if host_part in h)
+
 # ---------- 共通 ----------
 _last = [0.0]
 def get(url, delay):
+    if not allowed(url):
+        return None
+    cd = ROBOT_LOG[urllib.parse.urlsplit(url).netloc]["crawl_delay"]
+    delay = max(delay, cd or 0)
     wait = delay - (time.time() - _last[0])
     if wait > 0:
         time.sleep(wait)
     _last[0] = time.time()
     for attempt in range(3):
-        r = subprocess.run(["curl", "-sS", "-L", "--max-time", "40", "-A", UA, "-w", "\n%{http_code}", url],
-                           capture_output=True)
-        out = r.stdout.decode("utf-8", "ignore")
-        body, _, code = out.rpartition("\n")
-        if r.returncode == 0 and code == "200":
+        rc, code, body = _curl(url)
+        if rc == 0 and code == "200":
             return body
         if code == "404":
             return None
@@ -393,7 +456,10 @@ def main():
     for st in a.only.split(","):
         lister, detailer = LISTERS[st]
         print(f"[{STORES[st]}] 一覧を取得中…", flush=True)
+        host = {"sej": "sej.co.jp", "fam": "family.co.jp", "law": "lawson.co.jp"}[st]
+        b0 = blocked_count(host)
         listed = lister(a.delay)
+        list_blocked = blocked_count(host) - b0
         prev = sum(1 for it in items.values() if it["id"].startswith(st + ":") and not it.get("end"))
         rep = {"listed": len(listed), "added": 0, "checked": 0, "ended": 0, "failed": 0}
         seen = set()
@@ -453,7 +519,10 @@ def main():
             if rep["checked"] % 50 == 0:
                 print(f"  詳細 {rep['checked']}件確認 / 追加 {rep['added']}件", flush=True)
         # 一覧が取れなかった・極端に減ったときは、サイト側の変更とみなして販売終了にしない
-        if len(listed) == 0 or (prev > 20 and len(listed) < prev * 0.5):
+        if list_blocked:
+            print(f"  ! 一覧ページの一部（{list_blocked}件）が robots.txt で禁止・または読めませんでした。販売終了の判定を見送ります。", flush=True)
+            rep["warning"] = "robots.txt により一覧の一部を取得しなかったため販売終了判定を見送り"
+        elif len(listed) == 0 or (prev > 20 and len(listed) < prev * 0.5):
             print(f"  ! 一覧が {len(listed)} 件しか取れませんでした。販売終了の判定を見送ります。", flush=True)
             rep["warning"] = "一覧の取得数が少ないため販売終了判定を見送り"
         else:
@@ -486,7 +555,7 @@ def main():
 
     out = {"updated": ts, "since": data.get("since") or ts, "report": report,
            "items": sorted(items.values(), key=lambda x: (x.get("end", False), x["first"], x["id"]), reverse=False),
-           "skip": dict(sorted(skip.items())), "retry": retry, "flagged": flagged, "schema": 2}
+           "skip": dict(sorted(skip.items())), "retry": retry, "flagged": flagged, "robots": ROBOT_LOG, "schema": 2}
     with open(a.data, "w", encoding="utf-8") as fh:
         json.dump(out, fh, ensure_ascii=False, separators=(",", ":"))
     live = sum(1 for v in items.values() if not v.get("end"))
