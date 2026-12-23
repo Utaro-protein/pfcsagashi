@@ -6,7 +6,7 @@
   id              商品ID。コンビニは "sej:091816"、すき家は "sukiya:牛丼:並盛"（メニュー名:サイズ）
   n               商品名
   business_type   業態: "convenience"（コンビニ） / "restaurant"（外食）
-  chain           チェーン: "seven" / "familymart" / "lawson" / "sukiya" / "nakau" / "yoshinoya" / "matsuya" / "ootoya" / "yayoiken" / "mcdonalds" / "kfc"
+  chain           チェーン: "seven" / "familymart" / "lawson" / "sukiya" / "nakau" / "yoshinoya" / "matsuya" / "ootoya" / "yayoiken" / "mcdonalds" / "kfc" / "mos"
   store_category  店の種類: "コンビニ" / "牛丼" / "定食" / "ハンバーガー" など
   base_item_id    ベースのメニューID。サイズ違い・トッピング違いを同じIDでまとめる（コンビニは id と同じ）
   variant         バリエーション: "並盛" / "大盛" / "チーズトッピング" など（コンビニは ""）
@@ -50,6 +50,8 @@ CHAINS = {
                    "note": "店舗によって、お取り扱いメニューや価格が異なります。価格は公式サイトに載っている単品の最低価格（「¥220～」の220円）で、店舗によっては高くなります。セットは載せていません。"},
     "kfc":        {"name": "ケンタッキー",     "business_type": "restaurant",  "store_category": "フライドチキン",
                    "note": "栄養成分は公式の栄養成分表（PDF）の値で、新しい表が出るまで更新されません。価格は公式サイトのメニューの税込価格です（一部店舗では価格が異なります）。セット・パックは載せていません。"},
+    "mos":        {"name": "モスバーガー",     "business_type": "restaurant",  "store_category": "ハンバーガー",
+                   "note": "価格は公式サイトの税込価格です（店内飲食とお持ち帰りは同じ価格。モスカフェなど一部価格が異なる店舗があります）。セット・パックは載せていません。"},
 }
 
 # 取得スクリプトの中の記号（id の頭の部分）→ chain
