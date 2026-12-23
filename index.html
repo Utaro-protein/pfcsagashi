@@ -53,6 +53,12 @@ nav a.l:hover{background:color-mix(in srgb,var(--sunink) 10%,transparent)}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:1px}
 .chk{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px}
 .chk input{width:22px;height:22px;accent-color:var(--tom)}
+.tset>summary{display:none}#target .sp{display:none}.tset{margin-top:8px}
+.tn{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.pchip{border-style:dashed}
+.pe{display:grid;gap:8px;margin:12px 0}.pe .prow{border:2px solid var(--line);border-radius:14px;padding:8px 10px}
+.pe .prow input{width:100%;font-weight:700;font-size:16px;font-family:inherit;border:2px solid var(--line);border-radius:10px;padding:8px 10px;min-height:44px;background:var(--card);color:var(--ink)}
+.pe .ops{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.pe .ops .btn{min-height:40px;padding:4px 10px;font-size:14px}
 .ratio{display:flex;height:12px;border-radius:6px;overflow:hidden;margin-top:6px;background:var(--line)}
 .ratio i{display:block;height:100%}
 .small{font-size:13px;color:var(--mute)}
@@ -137,6 +143,19 @@ th:first-child,td:first-child{text-align:left}
 nav .logo{min-height:44px}
 .flt>summary{display:none}.fbar{margin-top:0}
 @media(max-width:600px){
+  #target .pc{display:none}#target .sp{display:inline}
+  #target h3{margin-bottom:0}
+  #presets{flex-wrap:nowrap;overflow-x:auto;margin:8px -4px 0;padding:2px 4px 4px;scrollbar-width:none}
+  #presets .chip{flex:none;white-space:nowrap;min-height:40px;padding:6px 12px;font-size:14px}
+  .tg{gap:8px;margin:10px 0 8px}
+  .tbox{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:4px;padding:6px 10px 0;border-radius:14px}
+  .tbox label{flex-direction:column;justify-content:center;font-size:13px;line-height:1.25;min-width:0}
+  .tbox .tn{gap:4px}.tbox .dot{margin-right:0;flex:none}
+  .tbox .u{font-size:11px;white-space:normal}
+  .tbox input[type=number]{width:68px;font-size:24px;text-align:right}
+  .tbox input[type=number]::placeholder{font-size:12px;font-weight:700}
+  .tbox input[type=range]{grid-column:1/-1;height:36px}
+  .tset>summary{display:flex;align-items:center;min-height:44px;font-size:14px;font-weight:700;cursor:pointer;color:var(--mute)}
   .flt>summary{display:flex;align-items:center;justify-content:space-between;min-height:48px;padding:0 16px;border:2px solid var(--line);border-radius:14px;font-weight:700;cursor:pointer;list-style:none;margin-bottom:10px}
   .flt>summary::-webkit-details-marker{display:none}
   .flt>summary::after{content:"開く ▾";font-size:14px;color:var(--mute)}
@@ -194,14 +213,16 @@ nav .logo{min-height:44px}
     </div>
     <div class="panel" id="target">
       <h3>1食の目標</h3>
-      <p class="small">数字を消すと、その項目は「気にしない」になります。P・F・Cを全部入れると、カロリーは自動で計算されます。</p>
+      <p class="small"><span class="pc">数字を消すと、その項目は「気にしない」になります。P・F・Cを全部入れると、カロリーは自動で計算されます。</span><span class="sp">数字を消すと「気にしない」になります。</span></p>
       <div class="chips" id="presets"></div>
       <div class="tg" id="tg"></div>
+      <div class="small" id="ratioTxt"></div>
+      <div class="ratio" id="ratio"></div>
+      <details class="tset" id="tset"><summary>詳しい設定（自動計算・上限 など）</summary>
       <label class="chk"><input type="checkbox" id="kauto"> P・F・Cからカロリーを自動で計算</label>
       <label class="chk"><input type="checkbox" id="kunder"> カロリーは目標以下ならOK（上限として使う）</label>
       <label class="chk"><input type="checkbox" id="pmore"> たんぱく質は目標より多くてもOK</label>
-      <div class="small" id="ratioTxt"></div>
-      <div class="ratio" id="ratio"></div>
+      </details>
     </div>
   </div>
 </header>
@@ -303,6 +324,24 @@ const PRE=[
 {l:'増量・筋肥大',k:682,p:40,f:18,c:90},
 {l:'トレ後',k:394,p:30,f:6,c:55},
 {l:'ごほうびスイーツ',k:180,p:'',f:6,c:''}];
+// 目標のプリセット。自分で編集したものは S.presets に保存（このブラウザの中だけ）。無ければ初期の PRE を使う
+const presets=()=>Array.isArray(S.presets)&&S.presets.length?S.presets:PRE;
+const PMAX=12,curT=()=>({k:S.t.k,p:S.t.p,f:S.t.f,c:S.t.c});
+const pval=p=>['k','p','f','c'].map((k,i)=>`${['','P','F','C'][i]}${p[k]===''?'—':fmt(+p[k])}${i?'g':'kcal'}`).join(' ・ ');
+function setPresets(a){S.presets=a.map(p=>({l:String(p.l).slice(0,20)||'目標',k:p.k,p:p.p,f:p.f,c:p.c}));save();renderTarget()}
+function savePreset(){const a=presets();
+  $('dbody').innerHTML=`<div class="dc"><h2 style="font-size:20px;margin:0 0 6px">今の目標を保存</h2><p class="small">${pval(curT())}</p>
+  ${a.length>=PMAX?`<p>保存できるのは${PMAX}個までです。「✎ 編集」でいらないものを消してください。</p><button class="btn" id="dclose">閉じる</button>`:
+  `<div class="pe"><div class="prow"><label class="small" for="pname">名前（20文字まで）</label><input id="pname" maxlength="20" value="マイ目標${a.length+1}"></div></div>
+  <p class="small">保存先はこのブラウザの中です。別のスマホやパソコンとは共有されません。</p>
+  <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn dk" id="psaveok">保存する</button><button class="btn" id="dclose">やめる</button></div>`}</div>`;
+  $('dlg').showModal();$('pname')?.select()}
+function editPresets(){const a=presets(),last=a.length-1;
+  $('dbody').innerHTML=`<div class="dc"><h2 style="font-size:20px;margin:0 0 6px">目標のプリセットを編集</h2><p class="small">名前は入力するとすぐ変わります。「今の数値で上書き」は、いま画面で選んでいる目標（${pval(curT())}）を入れます。</p>
+  <div class="pe">${a.map((p,i)=>`<div class="prow"><input data-pname="${i}" maxlength="20" value="${esc(p.l)}" aria-label="${i+1}番目の名前"><div class="small" style="margin-top:4px">${pval(p)}</div>
+  <div class="ops"><button class="btn" data-pup="${i}"${i?'':' disabled'} aria-label="上へ">↑</button><button class="btn" data-pdown="${i}"${i<last?'':' disabled'} aria-label="下へ">↓</button><button class="btn" data-pover="${i}">今の数値で上書き</button><button class="btn" data-pdel="${i}"${a.length>1?'':' disabled'}>消す</button></div></div>`).join('')}</div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="preset0">初期設定に戻す</button><button class="btn dk" id="dclose">閉じる</button></div></div>`;
+  if(!$('dlg').open)$('dlg').showModal()}
 const FIELDS=[['k','カロリー','kcal',1200,10,'var(--ink)'],['p','たんぱく質','g',80,1,'var(--P)'],['f','脂質','g',50,1,'var(--F)'],['c','炭水化物','g',150,1,'var(--C)']];
 const PAGE=48;
 
@@ -453,14 +492,15 @@ function autoK(){const on=S.kAuto&&pfcFull();
   if(on){S.t.k=Math.round(4*S.t.p+9*S.t.f+4*S.t.c);$('t-k').value=S.t.k;$('r-k').value=S.t.k}
   $('t-k').disabled=on;$('r-k').disabled=on;$('ku').textContent=on?'kcal・自動計算':'kcal'}
 function renderTarget(){autoK();
-  $('presets').innerHTML=PRE.map((p,i)=>`<button class="chip" data-pre="${i}" aria-pressed="${['k','p','f','c'].every(k=>String(p[k])===String(S.t[k]))}">${p.l}</button>`).join('');
+  $('presets').innerHTML=presets().map((p,i)=>`<button class="chip" data-pre="${i}" aria-pressed="${['k','p','f','c'].every(k=>String(p[k])===String(S.t[k]))}">${esc(p.l)}</button>`).join('')+
+    `<button class="chip pchip" data-psave="1">＋ 今の目標を保存</button><button class="chip pchip" data-pedit="1">✎ 編集</button>`;
   const k=S.t,cal=(+k.p||0)*4+(+k.f||0)*9+(+k.c||0)*4;
   const ok=k.p!==''&&k.f!==''&&k.c!=='';
   $('ratioTxt').textContent=ok&&cal?`${S.kAuto?'カロリーはPFCから自動計算':`PFCから計算すると約${Math.round(cal)}kcal`} ／ P ${Math.round(k.p*400/cal)}% ・ F ${Math.round(k.f*900/cal)}% ・ C ${Math.round(k.c*400/cal)}%`:'P・F・Cをすべて入れると、バランスを表示します。';
   $('ratio').innerHTML=ok&&cal?`<i style="width:${k.p*400/cal}%;background:var(--P)"></i><i style="width:${k.f*900/cal}%;background:var(--F)"></i><i style="width:${k.c*400/cal}%;background:var(--C)"></i>`:'';
 }
 function buildTargetInputs(){
-  $('tg').innerHTML=FIELDS.map(([k,l,u,mx,st,c])=>`<div class="tbox" style="--c:${c}"><label for="t-${k}"><span><span class="dot" style="background:${c}"></span>${l}</span><span class="u"${k==='k'?' id="ku"':''}>${u}</span></label><input id="t-${k}" type="number" min="0" step="${st}" inputmode="decimal" placeholder="気にしない"><input id="r-${k}" type="range" min="0" max="${mx}" step="${st}" aria-label="${l}のスライダー"></div>`).join('');
+  $('tg').innerHTML=FIELDS.map(([k,l,u,mx,st,c])=>`<div class="tbox" style="--c:${c}"><label for="t-${k}"><span class="tn"><span class="dot" style="background:${c}"></span>${l}</span><span class="u"${k==='k'?' id="ku"':''}>${u}</span></label><input id="t-${k}" type="number" min="0" step="${st}" inputmode="decimal" placeholder="気にしない"><input id="r-${k}" type="range" min="0" max="${mx}" step="${st}" aria-label="${l}のスライダー"></div>`).join('');
   for(const[k]of FIELDS){
     $('t-'+k).addEventListener('input',e=>{S.t[k]=num(e.target.value);$('r-'+k).value=S.t[k]||0;shown=PAGE;update()});
     $('r-'+k).addEventListener('input',e=>{S.t[k]=+e.target.value;$('t-'+k).value=S.t[k];shown=PAGE;update()});
@@ -559,7 +599,7 @@ function update(){const t=JSON.stringify(S.t);if(t!==lastT){lastT=t;for(const k 
   renderTarget();renderList();renderTray();renderCombos();save();window.claude?.hot?.snapshot?.(()=>({S}))}
 
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-  if(d.pre!=null){const p=PRE[d.pre];S.t={k:p.k,p:p.p,f:p.f,c:p.c};syncInputs();shown=PAGE;update()}
+  if(d.pre!=null){const p=presets()[d.pre];if(!p)return;S.t={k:p.k,p:p.p,f:p.f,c:p.c};syncInputs();shown=PAGE;update()}
   else if(d.store){S.store=d.store;shown=PAGE;update()}
   else if(d.genre!=null){S.genre=d.genre;shown=PAGE;update()}
   else if(d.tag!=null){S.tag=d.tag;shown=PAGE;update()}
@@ -572,7 +612,16 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(b.id==='more'){shown+=PAGE;renderList()}
   else if(b.id==='clear'){S.tray=[];update()}
   else if(b.id==='dclose')$('dlg').close();
+  else if(d.psave)savePreset();
+  else if(d.pedit)editPresets();
+  else if(b.id==='psaveok'){const n=$('pname').value.trim()||`マイ目標${presets().length+1}`;setPresets([...presets(),{l:n,...curT()}]);$('dlg').close()}
+  else if(d.pup!=null||d.pdown!=null){const a=presets().slice(),i=+(d.pup??d.pdown),j=d.pup!=null?i-1:i+1;if(a[j]){[a[i],a[j]]=[a[j],a[i]];setPresets(a);editPresets()}}
+  else if(d.pover!=null){const a=presets().slice();a[+d.pover]={...a[+d.pover],...curT()};setPresets(a);editPresets()}
+  else if(d.pdel!=null){const a=presets().slice();if(a.length>1&&confirm(`「${a[+d.pdel].l}」を消しますか？`)){a.splice(+d.pdel,1);setPresets(a);editPresets()}}
+  else if(b.id==='preset0'){if(confirm('プリセットを最初の5つに戻しますか？（自分で作ったものは消えます）')){S.presets=null;save();renderTarget();editPresets()}}
 });
+$('dlg').addEventListener('input',e=>{const i=e.target.dataset?.pname;if(i!=null){const a=presets().slice();a[+i]={...a[+i],l:e.target.value.slice(0,20)||'目標'};S.presets=a;save();renderTarget()}});
+$('dlg').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='pname'){e.preventDefault();$('psaveok').click()}});
 $('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
 $('same').addEventListener('change',e=>{S.same=e.target.checked;save();renderCombos()});
 $('pmore').addEventListener('change',e=>{S.pMore=e.target.checked;update()});
@@ -598,7 +647,7 @@ const start=d=>{if(d&&d.S)S={...S,...d.S};syncInputs();update();
     $('upd').textContent=j.updated||'—';
     S.tray=S.tray.filter(id=>byId(id));update();
   }).catch(()=>{$('status').textContent='商品データを読み込めませんでした。時間をおいて開き直してください。'})};
-{const mq=matchMedia('(min-width:601px)'),fl=$('flt'),sync=()=>{if(mq.matches)fl.open=true};sync();mq.addEventListener?.('change',sync)}
+{const mq=matchMedia('(min-width:601px)'),fl=$('flt'),sync=()=>{if(mq.matches){fl.open=true;$('tset').open=true}};sync();mq.addEventListener?.('change',sync)}
 {const fab=$('fab');if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{for(const e of es)fab.classList.toggle('away',e.isIntersecting)});io.observe($('tray'))}}
 {const a=$('report');if(/^https:\/\//.test(REPORT_URL)){a.href=REPORT_URL;a.target='_blank';a.rel='noopener'}else a.addEventListener('click',e=>{e.preventDefault();$('repmsg').textContent='報告フォームは準備中です。'})}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
