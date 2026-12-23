@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PFCさがし</title>
-<meta name="claude:search" content="セブン-イレブン・ファミリーマート・ローソンの商品とすき家のメニューを、自分で決めたカロリーとPFC（たんぱく質・脂質・炭水化物）に近い順で探せるサイト。目標を入力すると一致度つきのカードが並び、高たんぱく・低脂質・低カロリーのバッジ、店・地域・ジャンルで絞り込み、トレーで1食の合計を確認したり、目標に合う2品・3品の組み合わせを提案してもらえる。商品データは公式サイトの掲載情報から週2回自動更新。黄色を基調にした明るいデザイン。ダイエット飯検索、PFC計算、マクロ検索ツール。">
+<meta name="claude:search" content="セブン-イレブン・ファミリーマート・ローソンの商品とすき家・なか卯のメニューを、自分で決めたカロリーとPFC（たんぱく質・脂質・炭水化物）に近い順で探せるサイト。目標を入力すると一致度つきのカードが並び、高たんぱく・低脂質・低カロリーのバッジ、店・地域・ジャンルで絞り込み、トレーで1食の合計を確認したり、目標に合う2品・3品の組み合わせを提案してもらえる。商品データは公式サイトの掲載情報から週2回自動更新。黄色を基調にした明るいデザイン。ダイエット飯検索、PFC計算、マクロ検索ツール。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
@@ -200,7 +200,7 @@ nav .logo{min-height:44px}
   <div class="in">
     <div>
       <h1><span class="nb">食べたいPFCから、</span><span class="nb">今日のごはんを</span><span class="nb">探そう</span></h1>
-      <p class="lead">カロリーとたんぱく質・脂質・炭水化物の目標を決めると、セブン-イレブン・ファミリーマート・ローソンの商品と、すき家のメニューを「近い順」に並べます。筋トレ中もダイエット中も、食事は楽しく。</p>
+      <p class="lead">カロリーとたんぱく質・脂質・炭水化物の目標を決めると、セブン-イレブン・ファミリーマート・ローソンの商品と、すき家・なか卯のメニューを「近い順」に並べます。筋トレ中もダイエット中も、食事は楽しく。</p>
       <svg class="plate" viewBox="0 0 340 150" role="img" aria-label="お皿にのったおにぎり、サラダチキン、プリン">
         <ellipse cx="170" cy="128" rx="160" ry="18" fill="#0002"/>
         <ellipse cx="170" cy="112" rx="160" ry="30" fill="#fff"/><ellipse cx="170" cy="108" rx="128" ry="20" fill="#f3ede0"/>
@@ -360,6 +360,8 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({S}))}catch(e){}};
 const byId=id=>ITEMS.find(x=>x.id===id);
 // サイズ違い（外食の並・大盛など）は同じ base_item_id。お気に入りはメニュー単位（コンビニは id と同じ）
 const favKey=it=>it.base_item_id||it.id;
+// リンク先がトップページだけのもの（なか卯）は「公式サイト」と表示する
+const srcL=it=>/^https?:\/\/[^/]+\/?$/.test(it.url)?'公式サイト':'公式ページ';
 const vname=it=>it.n+(it.variant?`（${it.variant}）`:'');
 const vsel={};  // メニューごとに選んだサイズ（base_item_id → id）
 const storeKey=it=>it.chain;
@@ -520,7 +522,7 @@ function card(g){const it=g.it,sc=score(it),inT=S.tray.includes(it.id),fav=S.fav
   <div class="tagrow">${(it.tags||[]).map(t=>`<span class="tag b${TAGS.indexOf(t)}">${esc(t)}</span>`).join('')}</div>
   <div class="kc"><span><b>${fmt(it.k)}</b> kcal</span><span class="yen">${yen(it.y)}</span></div>
   <div class="pfc"><div><span class="dot" style="background:var(--P)"></span>P<b>${fmt(it.p)}g</b></div><div><span class="dot" style="background:var(--F)"></span>F<b>${fmt(it.f)}g</b></div><div><span class="dot" style="background:var(--C)"></span>C<b>${fmt(it.c)}g</b></div></div>
-  <div class="act"><a class="src" href="${esc(it.url)}" target="_blank" rel="noopener"><span class="lg">${esc(it.cname)}</span>公式ページ<span class="lg">で見る</span></a>
+  <div class="act"><a class="src" href="${esc(it.url)}" target="_blank" rel="noopener"><span class="lg">${esc(it.cname)}</span>${srcL(it)}<span class="lg">で見る</span></a>
   <button class="add${inT?' on':''}" data-tray="${esc(it.id)}">${inT?'トレーから出す':'トレーに入れる'}</button></div></div></article>`}
 
 function renderList(){
@@ -591,7 +593,7 @@ function openDetail(id){const it=byId(id);if(!it)return;const sc=score(it);
   <p><b class="r" style="font-size:22px">${yen(it.y)}</b>（税込）　一致度 <b class="pos">${Math.max(sc,0)}</b>${it.y?`　100円あたりP ${fmt(it.p/it.y*100)}g`:''}</p>
   <p class="small">販売地域：${esc(regTxt(it))}${it.d?`　／　${esc(it.d)}`:''}${it.end?'　／　最新の公式一覧に見当たりません（販売終了の可能性）':''}${CHAINS[it.chain]?.note?`<br>${esc(CHAINS[it.chain].note)}`:''}</p>
   <table><thead><tr><th>成分</th><th>この商品</th><th>目標</th><th>差</th></tr></thead><tbody>${rows}</tbody></table>
-  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="btn dk" data-tray="${esc(it.id)}">${S.tray.includes(it.id)?'トレーから出す':'トレーに入れる'}</button><a class="btn" style="text-decoration:none;display:inline-flex;align-items:center" href="${esc(it.url)}" target="_blank" rel="noopener">${esc(it.cname)}公式ページで見る</a><button class="btn" id="dclose">閉じる</button></div></div>`;
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="btn dk" data-tray="${esc(it.id)}">${S.tray.includes(it.id)?'トレーから出す':'トレーに入れる'}</button><a class="btn" style="text-decoration:none;display:inline-flex;align-items:center" href="${esc(it.url)}" target="_blank" rel="noopener">${esc(it.cname)}${srcL(it)}で見る</a><button class="btn" id="dclose">閉じる</button></div></div>`;
   $('dlg').showModal();
 }
 
