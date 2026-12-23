@@ -154,6 +154,13 @@ def update(cfg, prev_items, sources, get, get_file, delay, ts, qualify, tmpdir):
         return prev_items, rep
     new, not_on_menu = build(cfg, rows, menus, label, ts, qualify)
     rep["not_on_menu"] = not_on_menu
+    out = merge(new, prev_items, ts, rep)
+    rep["menu_pages"] = len(menus)
+    sources[cfg.CHAIN] = {"url": cfg.PDF_URL, "sha256": sha, "updated_label": label, "checked": ts}
+    return out, rep
+
+def merge(new, prev_items, ts, rep):
+    """今回の商品に初登場日などを付け、前回あって今回ないものは「販売終了」にする。"""
     out = {}
     for k, it in new.items():
         old = prev_items.get(k)
@@ -171,7 +178,5 @@ def update(cfg, prev_items, sources, get, get_file, delay, ts, qualify, tmpdir):
                 rep["ended"] += 1
             out[k] = it
     rep["listed"] = len(new)
-    rep["menu_pages"] = len(menus)
     rep["no_price"] = sum(1 for it in new.values() if not it.get("y"))
-    sources[cfg.CHAIN] = {"url": cfg.PDF_URL, "sha256": sha, "updated_label": label, "checked": ts}
-    return out, rep
+    return out
