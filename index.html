@@ -4,6 +4,26 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PFCさがし</title>
+<!-- __SITE_URL__ は「サイトに反映」のときに、.github/workflows/deploy.yml の SITE_URL に置き換わる -->
+<meta name="description" content="目標のカロリー・PFCを入れると、コンビニ3社と飲食店のメニューから近いものと組み合わせを探せます。無料・登録不要。">
+<link rel="canonical" href="__SITE_URL__">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PFCさがし">
+<meta property="og:title" content="PFCさがし">
+<meta property="og:description" content="目標のカロリー・PFCを入れると、コンビニ3社と飲食店のメニューから近いものと組み合わせを探せます。無料・登録不要。">
+<meta property="og:url" content="__SITE_URL__">
+<meta property="og:image" content="__SITE_URL__assets/ogp.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="PFCさがし 目標PFCからコンビニ・外食メニューを探せる">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="PFCさがし">
+<meta name="twitter:description" content="目標のカロリー・PFCを入れると、コンビニ3社と飲食店のメニューから近いものと組み合わせを探せます。無料・登録不要。">
+<meta name="twitter:image" content="__SITE_URL__assets/ogp.png">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <meta name="claude:search" content="セブン-イレブン・ファミリーマート・ローソンの商品とすき家・なか卯・吉野家・松屋のメニューを、自分で決めたカロリーとPFC（たんぱく質・脂質・炭水化物）に近い順で探せるサイト。目標を入力すると一致度つきのカードが並び、高たんぱく・低脂質・低カロリーのバッジ、店・地域・ジャンルで絞り込み、トレーで1食の合計を確認したり、目標に合う2品・3品の組み合わせを提案してもらえる。商品データは公式サイトの掲載情報から週2回自動更新。黄色を基調にした明るいデザイン。ダイエット飯検索、PFC計算、マクロ検索ツール。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -294,8 +314,9 @@ nav .logo{min-height:44px}
 
 <footer class="band">
   <div class="in">
-    <div><b class="r" style="font-size:22px">PFCさがし</b><br><span style="opacity:.75">コンビニの商品を、自分のカロリーとPFCの目標から探せるサイト</span></div>
+    <div><b class="r" style="font-size:22px">PFCさがし</b><br><span style="opacity:.75">コンビニ・外食のメニューを、自分のカロリーとPFCの目標から探せるサイト</span></div>
     <div class="fnote">
+      <p class="disc">本サイトは各社とは関係のない非公式サイトです（β版）
       <p class="disc">栄養成分・価格・販売状況は変わることがあります。購入前に公式サイトでご確認ください。バッジは当サイト独自の基準です。</p>
       <p>商品名・価格・栄養成分・販売地域は、各社公式サイトの掲載情報をもとに週2回自動で更新しています（<span id="upd">—</span>更新）。地域・店舗・時期によって取り扱いや内容が異なる場合があります。</p>
       <p><a id="report" class="rep" href="#">情報の誤りを報告する</a> <span id="repmsg" class="repmsg" role="status"></span></p>

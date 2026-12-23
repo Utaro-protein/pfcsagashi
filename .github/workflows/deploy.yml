@@ -27,7 +27,13 @@ jobs:
         with:
           ref: main
       - name: 公開するファイルだけ集める
-        run: mkdir _site && cp index.html products.json _site/ && touch _site/.nojekyll
+        env:
+          # サイトのURL（最後は / で終える）。独自ドメインに切り替えるときは、ここだけ書き換える
+          SITE_URL: https://utaro-protein.github.io/pfcsagashi/
+        run: |
+          mkdir _site && cp -r index.html products.json assets _site/ && touch _site/.nojekyll
+          sed -i "s#__SITE_URL__#${SITE_URL}#g" _site/index.html
+          if grep -q __SITE_URL__ _site/index.html; then echo "URLの置き換えに失敗しました"; exit 1; fi
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
