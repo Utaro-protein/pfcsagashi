@@ -24,7 +24,7 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<meta name="claude:search" content="セブン-イレブン・ファミリーマート・ローソンの商品とすき家・なか卯・吉野家・松屋・大戸屋・やよい軒のメニューを、自分で決めたカロリーとPFC（たんぱく質・脂質・炭水化物）に近い順で探せるサイト。目標を入力すると一致度つきのカードが並び、高たんぱく・低脂質・低カロリーのバッジ、店・地域・ジャンルで絞り込み、トレーで1食の合計を確認したり、目標に合う2品・3品の組み合わせを提案してもらえる。商品データは公式サイトの掲載情報から週2回自動更新。黄色を基調にした明るいデザイン。ダイエット飯検索、PFC計算、マクロ検索ツール。">
+<meta name="claude:search" content="セブン-イレブン・ファミリーマート・ローソンの商品とすき家・なか卯・吉野家・松屋・大戸屋・やよい軒・マクドナルドのメニューを、自分で決めたカロリーとPFC（たんぱく質・脂質・炭水化物）に近い順で探せるサイト。目標を入力すると一致度つきのカードが並び、高たんぱく・低脂質・低カロリーのバッジ、店・地域・ジャンルで絞り込み、トレーで1食の合計を確認したり、目標に合う2品・3品の組み合わせを提案してもらえる。商品データは公式サイトの掲載情報から週2回自動更新。黄色を基調にした明るいデザイン。ダイエット飯検索、PFC計算、マクロ検索ツール。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
@@ -220,7 +220,7 @@ nav .logo{min-height:44px}
   <div class="in">
     <div>
       <h1><span class="nb">食べたいPFCから、</span><span class="nb">今日のごはんを</span><span class="nb">探そう</span></h1>
-      <p class="lead">カロリーとたんぱく質・脂質・炭水化物の目標を決めると、セブン-イレブン・ファミリーマート・ローソンの商品と、すき家・なか卯・吉野家・松屋・大戸屋・やよい軒のメニューを「近い順」に並べます。筋トレ中もダイエット中も、食事は楽しく。</p>
+      <p class="lead">カロリーとたんぱく質・脂質・炭水化物の目標を決めると、セブン-イレブン・ファミリーマート・ローソンの商品と、すき家・なか卯・吉野家・松屋・大戸屋・やよい軒・マクドナルドのメニューを「近い順」に並べます。筋トレ中もダイエット中も、食事は楽しく。</p>
       <svg class="plate" viewBox="0 0 340 150" role="img" aria-label="お皿にのったおにぎり、サラダチキン、プリン">
         <ellipse cx="170" cy="128" rx="160" ry="18" fill="#0002"/>
         <ellipse cx="170" cy="112" rx="160" ry="30" fill="#fff"/><ellipse cx="170" cy="108" rx="128" ry="20" fill="#f3ede0"/>
@@ -334,7 +334,7 @@ nav .logo{min-height:44px}
 const REPORT_URL='REPORT_URL_HERE';
 const G={rice:{l:'おにぎり・パン・ごはん',bg:'#ffe9b0'},bento:{l:'弁当・麺・丼',bg:'#ffd9c2'},chicken:{l:'チキン・おかず',bg:'#ffe2b8'},salad:{l:'サラダ・スープ',bg:'#dff0c8'},sweet:{l:'スイーツ',bg:'#ffd6e0'},drink:{l:'ヨーグルト・ドリンク',bg:'#d8e8ff'}};
 // チェーン表（products.json の chains が優先。古いデータのときの予備）
-let CHAINS={seven:{name:'セブン-イレブン',business_type:'convenience',store_category:'コンビニ'},familymart:{name:'ファミリーマート',business_type:'convenience',store_category:'コンビニ'},lawson:{name:'ローソン',business_type:'convenience',store_category:'コンビニ'},sukiya:{name:'すき家',business_type:'restaurant',store_category:'牛丼',note:'店舗によって、お取り扱いメニューや価格が異なる場合があります。価格は店内の価格です。'},nakau:{name:'なか卯',business_type:'restaurant',store_category:'丼・うどん',note:'店舗によって、お取り扱いメニューや価格が異なる場合があります。価格は店内の価格です。公式サイトへのリンクは、なか卯のお願いによりトップページにつながります。'},yoshinoya:{name:'吉野家',business_type:'restaurant',store_category:'牛丼',note:'店舗によって、お取り扱いメニューや価格が異なる場合があります。価格は店内の価格です。地域限定メニューは載せていません。'},matsuya:{name:'松屋',business_type:'restaurant',store_category:'牛めし・定食',note:'店舗によって、お取り扱いメニューや価格が異なる場合があります。牛めし・定食などの栄養成分は、店内でつくみそ汁を含んだ値です。'},ootoya:{name:'大戸屋',business_type:'restaurant',store_category:'定食',note:'店舗によって、お取り扱いメニューや価格が異なります。メニューと価格は大戸屋ごはん処 池袋東口店（店内）のものです。定食の栄養成分は白ご飯の場合の値です。'},yayoiken:{name:'やよい軒',business_type:'restaurant',store_category:'定食',note:'店舗によって、お取り扱いメニューや価格が異なります。メニューと価格は東京都の店舗（店内）のものです。定食の白米はおかわり自由で、もち麦ごはんの価格は変更料金込みです。'}};
+let CHAINS={seven:{name:'セブン-イレブン',business_type:'convenience',store_category:'コンビニ'},familymart:{name:'ファミリーマート',business_type:'convenience',store_category:'コンビニ'},lawson:{name:'ローソン',business_type:'convenience',store_category:'コンビニ'},sukiya:{name:'すき家',business_type:'restaurant',store_category:'牛丼',note:'店舗によって、お取り扱いメニューや価格が異なる場合があります。価格は店内の価格です。'},nakau:{name:'なか卯',business_type:'restaurant',store_category:'丼・うどん',note:'店舗によって、お取り扱いメニューや価格が異なる場合があります。価格は店内の価格です。公式サイトへのリンクは、なか卯のお願いによりトップページにつながります。'},yoshinoya:{name:'吉野家',business_type:'restaurant',store_category:'牛丼',note:'店舗によって、お取り扱いメニューや価格が異なる場合があります。価格は店内の価格です。地域限定メニューは載せていません。'},matsuya:{name:'松屋',business_type:'restaurant',store_category:'牛めし・定食',note:'店舗によって、お取り扱いメニューや価格が異なる場合があります。牛めし・定食などの栄養成分は、店内でつくみそ汁を含んだ値です。'},ootoya:{name:'大戸屋',business_type:'restaurant',store_category:'定食',note:'店舗によって、お取り扱いメニューや価格が異なります。メニューと価格は大戸屋ごはん処 池袋東口店（店内）のものです。定食の栄養成分は白ご飯の場合の値です。'},yayoiken:{name:'やよい軒',business_type:'restaurant',store_category:'定食',note:'店舗によって、お取り扱いメニューや価格が異なります。メニューと価格は東京都の店舗（店内）のものです。定食の白米はおかわり自由で、もち麦ごはんの価格は変更料金込みです。'},mcdonalds:{name:'マクドナルド',business_type:'restaurant',store_category:'ハンバーガー',note:'店舗によって、お取り扱いメニューや価格が異なります。価格は公式サイトに載っている単品の最低価格（「¥220～」の220円）で、店舗によっては高くなります。セットは載せていません。'}};
 const OLD_CHAIN={sej:'seven',fam:'familymart',law:'lawson'};  // 以前の記号 → chain
 // 「お店」の絞り込み。チェーン表から作る（コンビニ → 外食の順）
 let ST={};const buildST=()=>{const c=Object.entries(CHAINS).sort((a,b)=>(a[1].business_type==='restaurant')-(b[1].business_type==='restaurant'));ST={all:'すべて',...Object.fromEntries(c.map(([k,v])=>[k,v.name])),fav:'♥ お気に入り'}};buildST();

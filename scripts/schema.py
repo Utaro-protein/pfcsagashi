@@ -6,7 +6,7 @@
   id              商品ID。コンビニは "sej:091816"、すき家は "sukiya:牛丼:並盛"（メニュー名:サイズ）
   n               商品名
   business_type   業態: "convenience"（コンビニ） / "restaurant"（外食）
-  chain           チェーン: "seven" / "familymart" / "lawson" / "sukiya" / "nakau" / "yoshinoya" / "matsuya" / "ootoya" / "yayoiken"
+  chain           チェーン: "seven" / "familymart" / "lawson" / "sukiya" / "nakau" / "yoshinoya" / "matsuya" / "ootoya" / "yayoiken" / "mcdonalds"
   store_category  店の種類: "コンビニ" / "牛丼" / "定食" / "ハンバーガー" など
   base_item_id    ベースのメニューID。サイズ違い・トッピング違いを同じIDでまとめる（コンビニは id と同じ）
   variant         バリエーション: "並盛" / "大盛" / "チーズトッピング" など（コンビニは ""）
@@ -46,6 +46,8 @@ CHAINS = {
                    "note": "店舗によって、お取り扱いメニューや価格が異なります。メニューと価格は大戸屋ごはん処 池袋東口店（店内）のものです。定食の栄養成分は白ご飯の場合の値です。"},
     "yayoiken":   {"name": "やよい軒",         "business_type": "restaurant",  "store_category": "定食",
                    "note": "店舗によって、お取り扱いメニューや価格が異なります。メニューと価格は東京都の店舗（店内）のものです。定食の白米はおかわり自由で、もち麦ごはんの価格は変更料金込みです。"},
+    "mcdonalds":  {"name": "マクドナルド",     "business_type": "restaurant",  "store_category": "ハンバーガー",
+                   "note": "店舗によって、お取り扱いメニューや価格が異なります。価格は公式サイトに載っている単品の最低価格（「¥220～」の220円）で、店舗によっては高くなります。セットは載せていません。"},
 }
 
 # 取得スクリプトの中の記号（id の頭の部分）→ chain
