@@ -13,8 +13,8 @@
 """
 import argparse, datetime, html, json, re, subprocess, sys, time, urllib.parse, urllib.robotparser
 from schema import CHAINS, SITE_TO_CHAIN, SCHEMA, migrate
-import sukiya, nakau, yoshinoya, matsuya, ootoya, yayoiken, mcdonalds, tempfile
-RESTAURANTS = {"sukiya": sukiya, "nakau": nakau, "yoshinoya": yoshinoya, "matsuya": matsuya, "ootoya": ootoya, "yayoiken": yayoiken, "mcdonalds": mcdonalds}  # 栄養成分PDF＋公式メニューページで取り込む外食チェーン
+import sukiya, nakau, yoshinoya, matsuya, ootoya, yayoiken, mcdonalds, kfc, tempfile
+RESTAURANTS = {"sukiya": sukiya, "nakau": nakau, "yoshinoya": yoshinoya, "matsuya": matsuya, "ootoya": ootoya, "yayoiken": yayoiken, "mcdonalds": mcdonalds, "kfc": kfc}  # 栄養成分PDF＋公式メニューページで取り込む外食チェーン
 
 UA = "Mozilla/5.0 (compatible; PFCsagashi-updater/1.0; personal non-commercial)"
 STORES = {"sej": "セブン-イレブン", "fam": "ファミリーマート", "law": "ローソン"}
@@ -456,7 +456,7 @@ def main():
     ap.add_argument("--delay", type=float, default=1.0)
     ap.add_argument("--max-detail", type=int, default=1500)
     ap.add_argument("--recheck-skipped", action="store_true", help="対象外にした商品も読み直す（条件変更時）")
-    ap.add_argument("--only", default="sej,fam,law,sukiya,nakau,yoshinoya,matsuya,ootoya,yayoiken,mcdonalds")
+    ap.add_argument("--only", default="sej,fam,law,sukiya,nakau,yoshinoya,matsuya,ootoya,yayoiken,mcdonalds,kfc")
     a = ap.parse_args()
 
     jst = datetime.timezone(datetime.timedelta(hours=9))
