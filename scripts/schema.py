@@ -6,7 +6,7 @@
   id              商品ID。コンビニは "sej:091816"、すき家は "sukiya:牛丼:並盛"（メニュー名:サイズ）
   n               商品名
   business_type   業態: "convenience"（コンビニ） / "restaurant"（外食）
-  chain           チェーン: "seven" / "familymart" / "lawson" / "sukiya" / "nakau"
+  chain           チェーン: "seven" / "familymart" / "lawson" / "sukiya" / "nakau" / "yoshinoya"
   store_category  店の種類: "コンビニ" / "牛丼" / "定食" / "ハンバーガー" など
   base_item_id    ベースのメニューID。サイズ違い・トッピング違いを同じIDでまとめる（コンビニは id と同じ）
   variant         バリエーション: "並盛" / "大盛" / "チーズトッピング" など（コンビニは ""）
@@ -38,6 +38,8 @@ CHAINS = {
                    "note": "店舗によって、お取り扱いメニューや価格が異なる場合があります。価格は店内の価格です。"},
     "nakau":      {"name": "なか卯",           "business_type": "restaurant",  "store_category": "丼・うどん",
                    "note": "店舗によって、お取り扱いメニューや価格が異なる場合があります。価格は店内の価格です。公式サイトへのリンクは、なか卯のお願いによりトップページにつながります。"},
+    "yoshinoya":  {"name": "吉野家",           "business_type": "restaurant",  "store_category": "牛丼",
+                   "note": "店舗によって、お取り扱いメニューや価格が異なる場合があります。価格は店内の価格です。地域限定メニューは載せていません。"},
 }
 
 # 取得スクリプトの中の記号（id の頭の部分）→ chain

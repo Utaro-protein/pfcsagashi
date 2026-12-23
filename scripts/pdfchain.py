@@ -141,7 +141,7 @@ def update(cfg, prev_items, sources, get, get_file, delay, ts, qualify, tmpdir):
         rep["warning"] = "栄養成分PDFを取得できなかったため、前回のデータのままにしました"
         return prev_items, rep
     sha = hashlib.sha256(open(path, "rb").read()).hexdigest()
-    rows, label = parse_pdf(path)
+    rows, label = getattr(cfg, "parse_pdf", parse_pdf)(path)  # PDFの形がちがうチェーンは自前の読み方を使う
     rep["checked"] = len(rows)
     if len(rows) < cfg.MIN_ROWS:
         rep["warning"] = f"PDFから {len(rows)} 行しか読めなかったため、前回のデータのままにしました"
