@@ -120,7 +120,7 @@ def update(prev_items, sources, get, get_file, delay, ts, qualify, tmpdir):
             y = pr.get(size_key("" if size == "通常" else size)) or (prices[0][1] if len(prices) == 1 else 0)
             it = {"id": key, "n": name, "business_type": "restaurant", "chain": CHAIN, "store_category": STORE_CATEGORY,
                   "base_item_id": base, "variant": size, "vo": vo, "source_type": "html", "fetched_at": ts,
-                  "g": genre(name), "y": y, "k": k, "p": p, "f": f, "c": c, "r": [],
+                  "g": genre(name), "y": y, "k": k, "p": p, "f": f, "c": c,
                   "d": "", "url": u}  # みそ汁込みのことは、チェーンの注意書きに書く
             it["tags"] = qualify(it)
             new[key] = it

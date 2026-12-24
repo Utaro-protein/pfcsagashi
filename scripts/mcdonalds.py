@@ -103,7 +103,7 @@ def update(prev_items, sources, get, get_file, delay, ts, qualify, tmpdir):
             y = pr.get("") or (next(iter(pr.values())) if len(pr) == 1 else 0)
         it = {"id": key, "n": base_name, "business_type": "restaurant", "chain": CHAIN, "store_category": STORE_CATEGORY,
               "base_item_id": base, "variant": size, "vo": 0, "source_type": "html", "fetched_at": ts,
-              "g": genre(kind, base_name), "y": y, "k": k, "p": p, "f": f, "c": c, "r": [], "d": "", "url": url}
+              "g": genre(kind, base_name), "y": y, "k": k, "p": p, "f": f, "c": c, "d": "", "url": url}
         new[key] = it
     # 商品ページに価格のないもの（広島県などの地域限定の商品）は載せない
     rep["no_price_skipped"] = [it["n"] + (f"（{it['variant']}）" if it["variant"] else "") for it in new.values() if not it["y"]]

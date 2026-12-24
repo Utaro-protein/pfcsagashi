@@ -88,7 +88,7 @@ def update(prev_items, sources, get, get_file, delay, ts, qualify, tmpdir):
                     "store_category": STORE_CATEGORY, "base_item_id": base, "variant": size,
                     "vo": SIZE_RANK.get(size, 0), "source_type": "pdf+html", "fetched_at": ts,
                     "g": genre(base_name), "y": y, "k": round(k), "p": round(p, 1), "f": round(f, 1), "c": round(c, 1),
-                    "r": [], "d": "", "url": f"{BASE}/menu/{cd}"}
+                    "d": "", "url": f"{BASE}/menu/{cd}"}
 
     for cd, name, y in menus:
         if re.search(r"セット|パック|バーレル|BOX$", name) and name not in ALIAS:

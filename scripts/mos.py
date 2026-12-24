@@ -84,7 +84,7 @@ def update(prev_items, sources, get, get_file, delay, ts, qualify, tmpdir):
                             "store_category": STORE_CATEGORY, "base_item_id": base, "variant": size,
                             "vo": SIZE_RANK.get(size, 0), "source_type": "json", "fetched_at": ts,
                             "g": genre(cat, name), "y": int(y), "k": round(k), "p": p, "f": f, "c": c,
-                            "r": [], "d": "", "url": url}
+                            "d": "", "url": url}
     if len(new) < MIN_ITEMS:
         rep["failed"] += 1
         rep["warning"] = f"メニューの一覧から {len(new)} 品しか読めなかったため、前回のデータのままにしました"

@@ -125,7 +125,7 @@ def build(cfg, rows, menus, label, ts, qualify):
         it = {"id": key, "n": r["name"], "business_type": "restaurant", "chain": cfg.CHAIN, "store_category": cfg.STORE_CATEGORY,
               "base_item_id": base, "variant": r["size"], "vo": order.get(base, 0), "source_type": "pdf", "fetched_at": label or ts,
               "g": genre(r["name"]), "y": y,
-              "k": r["k"], "p": r["p"], "f": r["f"], "c": r["c"], "r": [], "d": "",
+              "k": r["k"], "p": r["p"], "f": r["f"], "c": r["c"], "d": "",
               "url": cfg.link(menu)}
         it["tags"] = qualify(it)
         items[key] = it

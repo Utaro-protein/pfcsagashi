@@ -105,7 +105,7 @@ def build(rows, menu, ts, qualify):
             continue
         it = {"id": key, "n": name, "business_type": "restaurant", "chain": CHAIN, "store_category": STORE_CATEGORY,
               "base_item_id": base, "variant": size, "vo": order.get(base, 0), "source_type": "html", "fetched_at": ts,
-              "g": genre(h2, name), "y": m[1], "k": k, "p": p, "f": f, "c": c, "r": [], "d": "", "url": m[2]}
+              "g": genre(h2, name), "y": m[1], "k": k, "p": p, "f": f, "c": c, "d": "", "url": m[2]}
         it["tags"] = qualify(it)
         items[key] = it
         order[base] = order.get(base, 0) + 1

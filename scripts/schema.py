@@ -1,25 +1,24 @@
 """PFCさがし 商品データの形式（schema 3）
 
-コンビニに加えて、将来は外食チェーン（牛丼・定食・ハンバーガーなど）も同じ形で入れる。
+外食チェーン（牛丼・定食・ハンバーガーなど）のメニューを同じ形で入れる。
 
 商品1件の項目
-  id              商品ID。コンビニは "sej:091816"、すき家は "sukiya:牛丼:並盛"（メニュー名:サイズ）
+  id              商品ID。すき家は "sukiya:牛丼:並盛"（メニュー名:サイズ）など、チェーン名で始まる
   n               商品名
-  business_type   業態: "convenience"（コンビニ） / "restaurant"（外食）
-  chain           チェーン: "seven" / "familymart" / "lawson" / "sukiya" / "nakau" / "yoshinoya" / "matsuya" / "ootoya" / "yayoiken" / "mcdonalds" / "kfc" / "mos" / "subway"
-  store_category  店の種類: "コンビニ" / "牛丼" / "定食" / "ハンバーガー" など
-  base_item_id    ベースのメニューID。サイズ違い・トッピング違いを同じIDでまとめる（コンビニは id と同じ）
-  variant         バリエーション: "並盛" / "大盛" / "チーズトッピング" など（コンビニは ""）
-  vo              同じ base_item_id の中での並び順（公式の表の順。コンビニはなし）
-  source_type     データ取得元の形式: "html" / "pdf" / "image" など
+  business_type   業態: "restaurant"（外食）
+  chain           チェーン: "sukiya" / "nakau" / "yoshinoya" / "matsuya" / "ootoya" / "yayoiken" / "mcdonalds" / "kfc" / "mos" / "subway"
+  store_category  店の種類: "牛丼" / "定食" / "ハンバーガー" など
+  base_item_id    ベースのメニューID。サイズ違い・トッピング違いを同じIDでまとめる
+  variant         バリエーション: "並盛" / "大盛" / "S" など（サイズのないものは ""）
+  vo              同じ base_item_id の中での並び順（公式の表の順）
+  source_type     データ取得元の形式: "html" / "pdf" / "json" など
   fetched_at      栄養成分を公式から読んだ日（YYYY-MM-DD）
   g               ジャンル: rice / bento / chicken / salad / sweet / drink
   y               価格（税込・円。0は不明）
   k, p, f, c      カロリー（kcal）・たんぱく質・脂質・炭水化物（g）
-  r, ra           販売地域（11地域のリスト。空は全国）と、公式の都道府県単位の表記
-  d               発売日（公式の表記のまま）
+  d               公式の注記（使わないときは ""）
   url             公式の商品ページ
-  first, last     初めて取り込んだ日・最後に公式の一覧で見かけた日
+  first, last     初めて取り込んだ日・最後に公式のメニューで見かけた日
   end, chk        販売終了の可能性・要確認（サイトに出さない）
   tags            バッジ
 
@@ -29,11 +28,8 @@ sources には、PDFなどまとめて公開されているデータの取得元
 
 SCHEMA = 3
 
-# チェーン表。外食チェーンを足すときはここに1行加える
+# チェーン表。チェーンを足すときはここに1行加える
 CHAINS = {
-    "seven":      {"name": "セブン-イレブン",  "business_type": "convenience", "store_category": "コンビニ"},
-    "familymart": {"name": "ファミリーマート", "business_type": "convenience", "store_category": "コンビニ"},
-    "lawson":     {"name": "ローソン",         "business_type": "convenience", "store_category": "コンビニ"},
     "sukiya":     {"name": "すき家",           "business_type": "restaurant",  "store_category": "牛丼",
                    "note": "店舗によって、お取り扱いメニューや価格が異なる場合があります。価格は店内の価格です。"},
     "nakau":      {"name": "なか卯",           "business_type": "restaurant",  "store_category": "丼・うどん",
@@ -55,36 +51,3 @@ CHAINS = {
     "subway":     {"name": "サブウェイ",       "business_type": "restaurant",  "store_category": "サンドイッチ",
                    "note": "栄養成分は公式の栄養情報（PDF）の値で、サンドイッチはレギュラーサイズ・おすすめのパン／ドレッシング／野菜の場合です。パンやトッピングを変えると値が変わります。サラダにはドレッシングが入っていません。フットロング・セットは載せていません。"},
 }
-
-# 取得スクリプトの中の記号（id の頭の部分）→ chain
-SITE_TO_CHAIN = {"sej": "seven", "fam": "familymart", "law": "lawson"}
-# 古い形式の「s」（表示名）→ chain
-NAME_TO_CHAIN = {v["name"]: k for k, v in CHAINS.items()}
-
-def chain_info(chain):
-    return CHAINS[chain]
-
-def migrate_item(it):
-    """古い形式（schema 2 以前）の商品を schema 3 にする。すでに新しい形式ならそのまま。"""
-    if "chain" not in it:
-        chain = NAME_TO_CHAIN.get(it.get("s")) or SITE_TO_CHAIN.get(it["id"].split(":")[0])
-        if not chain:
-            raise ValueError(f"チェーンが分かりません: {it['id']} / {it.get('s')}")
-        it["chain"] = chain
-    info = CHAINS[it["chain"]]
-    it.setdefault("business_type", info["business_type"])
-    it.setdefault("store_category", info["store_category"])
-    it.setdefault("base_item_id", it["id"])
-    it.setdefault("variant", "")
-    it.setdefault("source_type", "html")
-    it.setdefault("fetched_at", it.get("first") or "")
-    it.pop("s", None)
-    it.pop("t", None)
-    return it
-
-def migrate(data):
-    """ファイル全体を schema 3 にする。"""
-    data["items"] = [migrate_item(it) for it in data.get("items", [])]
-    data["chains"] = CHAINS
-    data["schema"] = SCHEMA
-    return data

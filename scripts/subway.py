@@ -138,7 +138,7 @@ def update(prev_items, sources, get, get_file, delay, ts, qualify, tmpdir):
                            "store_category": STORE_CATEGORY, "base_item_id": base, "variant": size,
                            "vo": SIZE_RANK.get(size, 0), "source_type": "pdf+html", "fetched_at": ts,
                            "g": genre(cat, name), "y": y, "k": round(k), "p": p, "f": f, "c": c,
-                           "r": [], "d": "", "url": url}
+                           "d": "", "url": url}
     rep["unmatched"] = unmatched
     if len(new) < 30:
         rep["failed"] += 1
