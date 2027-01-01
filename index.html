@@ -253,7 +253,6 @@ nav .logo{min-height:44px}
   <div class="in">
     <h2 id="resTitle">目標に近い商品</h2>
     <p class="small" id="status">商品データを読み込んでいます…</p>
-    <p class="notice" id="endNote" hidden>コンビニ商品の掲載は終了しました。</p>
     <div class="bar">
       <input type="search" id="q" placeholder="商品名で検索（例：チキン、牛丼）" aria-label="検索">
       <select id="sort" aria-label="並び順">
@@ -642,8 +641,6 @@ const start=d=>{if(d&&d.S)S={...S,...d.S};syncInputs();update();
     S.tray=(S.tray||[]).filter(id=>byId(id));S.fav=(S.fav||[]).filter(k=>CHAINS[String(k).split(':')[0]]);update();
   }).catch(()=>{$('status').textContent='商品データを読み込めませんでした。時間をおいて開き直してください。'})};
 {const mq=matchMedia('(min-width:601px)'),fl=$('flt'),sync=()=>{if(mq.matches){fl.open=true;$('tset').open=true}};sync();mq.addEventListener?.('change',sync)}
-// 「コンビニ商品の掲載は終了しました」のお知らせ。2027年1月7日まで表示する
-$('endNote').hidden=new Date()>=new Date(2027,0,8);
 {const fab=$('fab');if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{for(const e of es)fab.classList.toggle('away',e.isIntersecting)});io.observe($('tray'))}}
 {const a=$('report');if(/^https:\/\//.test(REPORT_URL)){a.href=REPORT_URL;a.target='_blank';a.rel='noopener'}else a.addEventListener('click',e=>{e.preventDefault();$('repmsg').textContent='報告フォームは準備中です。'})}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
