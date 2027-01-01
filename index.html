@@ -3,28 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PFCさがし</title>
+<title>ピタメシ｜カロリー・PFC・値段で探す外食メニュー</title>
 <!-- __SITE_URL__ は「サイトに反映」のときに、.github/workflows/deploy.yml の SITE_URL に置き換わる -->
-<meta name="description" content="目標のカロリー・PFCを入れると、外食チェーン10社のメニューから近いものと組み合わせを探せます。無料・登録不要。">
+<meta name="description" content="目標のカロリー・PFCと予算を決めると、外食チェーン10社のメニューからピタッと合うものと組み合わせを探せます。無料・登録不要。">
 <link rel="canonical" href="__SITE_URL__">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="PFCさがし">
-<meta property="og:title" content="PFCさがし">
-<meta property="og:description" content="目標のカロリー・PFCを入れると、外食チェーン10社のメニューから近いものと組み合わせを探せます。無料・登録不要。">
+<meta property="og:site_name" content="ピタメシ">
+<meta property="og:title" content="ピタメシ｜カロリー・PFC・値段で探す外食メニュー">
+<meta property="og:description" content="目標のカロリー・PFCと予算を決めると、外食チェーン10社のメニューからピタッと合うものと組み合わせを探せます。無料・登録不要。">
 <meta property="og:url" content="__SITE_URL__">
 <meta property="og:image" content="__SITE_URL__assets/ogp.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="PFCさがし 目標PFCから外食メニューを探せる">
+<meta property="og:image:alt" content="ピタメシ カロリー・PFC・予算にピタッと合う外食メニュー">
 <meta property="og:locale" content="ja_JP">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="PFCさがし">
-<meta name="twitter:description" content="目標のカロリー・PFCを入れると、外食チェーン10社のメニューから近いものと組み合わせを探せます。無料・登録不要。">
+<meta name="twitter:title" content="ピタメシ｜カロリー・PFC・値段で探す外食メニュー">
+<meta name="twitter:description" content="目標のカロリー・PFCと予算を決めると、外食チェーン10社のメニューからピタッと合うものと組み合わせを探せます。無料・登録不要。">
 <meta name="twitter:image" content="__SITE_URL__assets/ogp.png">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<meta name="claude:search" content="すき家・なか卯・吉野家・松屋・大戸屋・やよい軒・マクドナルド・ケンタッキー・モスバーガー・サブウェイのメニューを、自分で決めたカロリーとPFC（たんぱく質・脂質・炭水化物）に近い順で探せるサイト。目標を入力すると一致度つきのカードが並び、高たんぱく・低脂質・低カロリーのバッジ、店・ジャンルで絞り込み、トレーで1食の合計を確認したり、目標に合う2品・3品の組み合わせを提案してもらえる。商品データは公式サイトの掲載情報から週2回自動更新。黄色を基調にした明るいデザイン。ダイエット飯検索、PFC計算、マクロ検索ツール。">
+<meta name="claude:search" content="すき家・なか卯・吉野家・松屋・大戸屋・やよい軒・マクドナルド・ケンタッキー・モスバーガー・サブウェイのメニューを、自分で決めたカロリーとPFC（たんぱく質・脂質・炭水化物）に近い順で探せるサイト「ピタメシ」。値段の上限も決められる。目標を入力すると一致度つきのカードが並び、高たんぱく・低脂質・低カロリーのバッジ、店・ジャンルで絞り込み、トレーで1食の合計を確認したり、目標に合う2品・3品の組み合わせを提案してもらえる。商品データは公式サイトの掲載情報から週2回自動更新。黄色を基調にした明るいデザイン。ダイエット飯検索、PFC計算、マクロ検索ツール。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
@@ -81,6 +81,7 @@ nav a.l:hover{background:color-mix(in srgb,var(--sunink) 10%,transparent)}
 .pe .ops{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.pe .ops .btn{min-height:40px;padding:4px 10px;font-size:14px}
 .ratio{display:flex;height:12px;border-radius:6px;overflow:hidden;margin-top:6px;background:var(--line)}
 .ratio i{display:block;height:100%}
+.yen{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 10px;margin:16px 0 8px}
 .small{font-size:13px;color:var(--mute)}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0 18px}
 .bar input[type=search],.bar select{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:9px 12px;min-height:44px}
@@ -167,6 +168,7 @@ nav .logo{min-height:44px}
   #target .pc{display:none}#target .sp{display:inline}
   #target h3{margin-bottom:0}
   #presets{flex-wrap:nowrap;overflow-x:auto;margin:8px -4px 0;padding:2px 4px 4px;scrollbar-width:none}
+  #prices{gap:6px}#prices .chip{padding:6px 11px;font-size:14px}
   #presets .chip{flex:none;white-space:nowrap;min-height:40px;padding:6px 12px;font-size:14px}
   .tg{gap:8px;margin:10px 0 8px}
   .tbox{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:4px;padding:6px 10px 0;border-radius:14px}
@@ -182,7 +184,6 @@ nav .logo{min-height:44px}
   .flt>summary::-webkit-details-marker{display:none}
   .flt>summary::after{content:"開く ▾";font-size:14px;color:var(--mute)}
   .flt[open]>summary::after{content:"閉じる ▴"}
-  .fbar select{flex:1 1 40%}
   .card{display:grid;grid-template-columns:112px minmax(0,1fr)}
   .card>div:first-child{background:var(--pbg,var(--soft));display:flex;flex-direction:column}
   .card .pic{aspect-ratio:auto;flex:1;min-height:112px;display:flex;align-items:center;justify-content:center;background:transparent;overflow:hidden}
@@ -207,13 +208,13 @@ nav .logo{min-height:44px}
   footer{padding-bottom:96px}
 }
 @media(max-width:820px){.hero .in,.tray .in,.adm .in{grid-template-columns:minmax(0,1fr)}.plate{display:none}}
-@media(max-width:520px){nav a.l{padding:10px 8px;font-size:14px}nav .logo span{display:none}}
+@media(max-width:520px){nav a.l{padding:10px 8px;font-size:14px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.card{transition:none}}
 </style>
 </head>
 <body>
 <nav>
-  <a class="logo" href="#top"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="14" fill="var(--sunink)"/><path d="M15 15 L15 1 A14 14 0 0 1 28.3 19.3Z" fill="#e8432b"/><path d="M15 15 L28.3 19.3 A14 14 0 0 1 6 25.7Z" fill="#f0a500"/><path d="M15 15 L6 25.7 A14 14 0 0 1 15 1Z" fill="#3d7be0"/><circle cx="15" cy="15" r="6" fill="var(--sun)"/></svg><span>PFCさがし</span></a>
+  <a class="logo" href="#top"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="14" fill="var(--sunink)"/><path d="M15 15 L15 1 A14 14 0 0 1 28.3 19.3Z" fill="#e8432b"/><path d="M15 15 L28.3 19.3 A14 14 0 0 1 6 25.7Z" fill="#f0a500"/><path d="M15 15 L6 25.7 A14 14 0 0 1 15 1Z" fill="#3d7be0"/><circle cx="15" cy="15" r="6" fill="var(--sun)"/></svg><span>ピタメシ</span></a>
   <a class="l" href="#search">さがす</a>
   <a class="l" href="#tray">組み合わせ</a>
 </nav>
@@ -231,7 +232,7 @@ nav .logo{min-height:44px}
         <path d="M236 110 L244 66 H286 L294 110Z" fill="#ffe6a3"/><path d="M244 66 H286 L283 78 H247Z" fill="#a45a1c"/><ellipse cx="265" cy="66" rx="21" ry="5" fill="#c06d27"/>
         <text x="92" y="146" font-size="13" text-anchor="middle" fill="var(--sunink)" font-weight="700">C</text>
         <text x="179" y="146" font-size="13" text-anchor="middle" fill="var(--sunink)" font-weight="700">P</text>
-        <text x="265" y="146" font-size="13" text-anchor="middle" fill="var(--sunink)" font-weight="700">ごほうび</text>
+        <text x="265" y="146" font-size="13" text-anchor="middle" fill="var(--sunink)" font-weight="700">F</text>
       </svg>
     </div>
     <div class="panel" id="target">
@@ -241,6 +242,8 @@ nav .logo{min-height:44px}
       <div class="tg" id="tg"></div>
       <div class="small" id="ratioTxt"></div>
       <div class="ratio" id="ratio"></div>
+      <div class="yen"><b id="yenL">値段</b><span class="small">選んだ金額までの商品と組み合わせだけ出します</span></div>
+      <div class="chips" id="prices" role="group" aria-labelledby="yenL"></div>
       <details class="tset" id="tset"><summary>詳しい設定（自動計算・上限 など）</summary>
       <label class="chk"><input type="checkbox" id="kauto"> P・F・Cからカロリーを自動で計算</label>
       <label class="chk"><input type="checkbox" id="kunder"> カロリーは目標以下ならOK（上限として使う）</label>
@@ -268,11 +271,6 @@ nav .logo{min-height:44px}
     </div>
     <div class="chips" id="stores" style="margin-bottom:10px"></div>
     <details class="flt" id="flt"><summary id="fltSum"><span>絞り込み</span></summary>
-    <div class="bar fbar" id="fsel">
-      <select id="maxy" aria-label="予算">
-        <option value="">予算：指定なし</option><option value="200">200円まで</option><option value="300">300円まで</option><option value="500">500円まで</option><option value="800">800円まで</option>
-      </select>
-    </div>
     <div class="chips" id="genres" style="margin-bottom:10px"></div>
     <div class="chips" id="tags" style="margin-bottom:6px"></div>
     <details class="small" style="margin:4px 0 2px"><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center">バッジの条件</summary>
@@ -300,7 +298,7 @@ nav .logo{min-height:44px}
     </div>
     <div>
       <h2>おすすめの組み合わせ</h2>
-      <p>1品で足りないときは、同じお店の2〜3品の合計で目標に近づけます。今の絞り込み条件の中から探します。</p>
+      <p>1品で足りないときは、同じお店の2〜3品の合計で目標に近づけます。値段を選んでいるときは、合計がその金額までの組み合わせだけ出します。</p>
       <div class="chips" id="cnum" style="margin-bottom:6px"></div>
       <div class="box" id="combos"></div>
     </div>
@@ -310,7 +308,7 @@ nav .logo{min-height:44px}
 
 <footer class="band">
   <div class="in">
-    <div><b class="r" style="font-size:22px">PFCさがし</b><br><span style="opacity:.75">外食チェーンのメニューを、自分のカロリーとPFCの目標から探せるサイト</span></div>
+    <div><b class="r" style="font-size:22px">ピタメシ</b><br><span style="opacity:.75">外食チェーンのメニューを、自分のカロリー・PFCの目標と値段から探せるサイト</span></div>
     <div class="fnote">
       <p class="disc">本サイトは各社とは関係のない非公式サイトです（β版）
       <p class="disc">栄養成分・価格・販売状況は変わることがあります。購入前に公式サイトでご確認ください。バッジは当サイト独自の基準です。</p>
@@ -334,12 +332,13 @@ let CHAINS={sukiya:{name:'すき家',business_type:'restaurant',store_category:'
 // 「お店」の絞り込み。チェーン表から作る
 let ST={};const buildST=()=>{const c=Object.entries(CHAINS);ST={all:'すべて',...Object.fromEntries(c.map(([k,v])=>[k,v.name])),fav:'♥ お気に入り'}};buildST();
 const TAGS=['高たんぱく','低脂質','低カロリー'];
+// 値段の上限（円）。空は指定なし
+const PRICES=['','300','500','800','1000','1500'];
 const PRE=[
 {l:'減量ランチ',k:430,p:35,f:10,c:50},
 {l:'高たんぱく間食',k:150,p:15,f:4,c:''},
 {l:'増量・筋肥大',k:682,p:40,f:18,c:90},
-{l:'トレ後',k:394,p:30,f:6,c:55},
-{l:'ごほうびスイーツ',k:180,p:'',f:6,c:''}];
+{l:'トレ後',k:394,p:30,f:6,c:55}];
 // 目標のプリセット。自分で編集したものは S.presets に保存（このブラウザの中だけ）。無ければ初期の PRE を使う
 const presets=()=>Array.isArray(S.presets)&&S.presets.length?S.presets:PRE;
 const PMAX=12,curT=()=>({k:S.t.k,p:S.t.p,f:S.t.f,c:S.t.c});
@@ -370,7 +369,7 @@ const KEY='pfcsagashi-v1';
 let saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
 let S={t:{k:450,p:35,f:10,c:50},pMore:true,kAuto:true,kUnder:true,cn:3,store:'all',genre:'',tag:'',q:'',sort:'match',maxy:'',showEnd:false,fav:[],tray:[],...(saved.S||{})};
 // 以前の保存データの、使わなくなった設定（地域・新商品・同じお店でそろえる）は捨てる
-delete S.region;delete S.newOnly;delete S.same;if(!ST[S.store])S.store='all';if(S.sort==='new')S.sort='match';
+delete S.region;delete S.newOnly;delete S.same;if(!ST[S.store])S.store='all';if(S.sort==='new')S.sort='match';if(!PRICES.includes(S.maxy))S.maxy='';
 let ITEMS=[],DATA={},shown=PAGE;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({S}))}catch(e){}};
 const byId=id=>ITEMS.find(x=>x.id===id);
@@ -495,6 +494,7 @@ function autoK(){const on=S.kAuto&&pfcFull();
   if(on){S.t.k=Math.round(4*S.t.p+9*S.t.f+4*S.t.c);$('t-k').value=S.t.k;$('r-k').value=S.t.k}
   $('t-k').disabled=on;$('r-k').disabled=on;$('ku').innerHTML=on?'kcal・自動<span class="pc">計算</span>':'kcal'}
 function renderTarget(){autoK();
+  $('prices').innerHTML=PRICES.map(v=>`<button class="chip" data-price="${v}" aria-pressed="${S.maxy===v}">${v?(+v).toLocaleString('ja-JP')+'円':'指定なし'}</button>`).join('');
   $('presets').innerHTML=presets().map((p,i)=>`<button class="chip" data-pre="${i}" aria-pressed="${['k','p','f','c'].every(k=>String(p[k])===String(S.t[k]))}">${esc(p.l)}</button>`).join('')+
     `<button class="chip pchip" data-psave="1">＋ 今の目標を保存</button><button class="chip pchip" data-pedit="1">✎ 編集</button>`;
   const k=S.t,cal=(+k.p||0)*4+(+k.f||0)*9+(+k.c||0)*4;
@@ -509,7 +509,7 @@ function buildTargetInputs(){
     $('r-'+k).addEventListener('input',e=>{S.t[k]=+e.target.value;$('t-'+k).value=S.t[k];shown=PAGE;update()});
   }
 }
-function syncInputs(){for(const[k]of FIELDS){$('t-'+k).value=S.t[k];$('r-'+k).value=S.t[k]||0}$('pmore').checked=S.pMore;$('kauto').checked=S.kAuto;$('kunder').checked=S.kUnder;$('showEnd').checked=S.showEnd;$('q').value=S.q;$('sort').value=S.sort;$('maxy').value=S.maxy}
+function syncInputs(){for(const[k]of FIELDS){$('t-'+k).value=S.t[k];$('r-'+k).value=S.t[k]||0}$('pmore').checked=S.pMore;$('kauto').checked=S.kAuto;$('kunder').checked=S.kUnder;$('showEnd').checked=S.showEnd;$('q').value=S.q;$('sort').value=S.sort}
 
 function card(g){const it=g.it,sc=score(it),inT=S.tray.includes(it.id),fav=S.fav.includes(favKey(it));
   return `<article class="card${it.end?' ended':''}"><div style="position:relative;--pbg:${G[it.g]?.bg||'#eee'}"><button class="pic" data-open="${esc(it.id)}" aria-label="${esc(it.n)}の詳細">${art(it)}</button>
@@ -529,13 +529,13 @@ function renderList(){
   const list=sorted(filtered());
   {const n=CHAINS[S.store]?.note;$('chainNote').hidden=!n;$('chainNote').textContent=n?`${CHAINS[S.store].name}：${n}`:''}
   const gs=sortedGroups(list);
-  {const n=[S.genre,S.tag,S.maxy,S.showEnd].filter(Boolean).length;$('fltSum').firstElementChild.textContent=n?`絞り込み（${n}件選択中）`:'絞り込み'}
+  {const n=[S.genre,S.tag,S.showEnd].filter(Boolean).length;$('fltSum').firstElementChild.textContent=n?`絞り込み（${n}件選択中）`:'絞り込み'}
   $('stores').innerHTML=Object.entries(ST).map(([k,l])=>`<button class="chip" data-store="${k}" aria-pressed="${S.store===k}">${l}</button>`).join('');
   $('genres').innerHTML=[['','全ジャンル'],...Object.entries(G).map(([k,v])=>[k,v.l])].map(([k,l])=>`<button class="chip" data-genre="${k}" aria-pressed="${S.genre===k}">${l}</button>`).join('');
   $('tags').innerHTML=[['','バッジに関係なく表示'],['any','バッジ付きだけ'],...TAGS.map(t=>[t,t+'だけ'])].map(([k,l])=>`<button class="chip" data-tag="${k}" aria-pressed="${S.tag===k}">${l}</button>`).join('');
   $('resTitle').textContent=S.sort==='match'?`目標に近い商品 ${gs.length.toLocaleString('ja-JP')}件`:`${gs.length.toLocaleString('ja-JP')}件の商品`;
   if(!ITEMS.length)return;
-  $('list').innerHTML=gs.length?gs.slice(0,shown).map(card).join(''):'<div class="empty">条件に合う商品がありません。予算やジャンルの絞り込みをゆるめてみてください。</div>';
+  $('list').innerHTML=gs.length?gs.slice(0,shown).map(card).join(''):'<div class="empty">条件に合う商品がありません。値段やジャンルの絞り込みをゆるめてみてください。</div>';
   $('more').hidden=gs.length<=shown;$('more').textContent=`もっと見る（残り${(gs.length-shown).toLocaleString('ja-JP')}件）`;
 }
 
@@ -543,7 +543,7 @@ function meter(l,v,t,c){const mx=Math.max(v,+t||0,1)*1.15;
   return `<div class="meter"><div class="lb"><span><span class="dot" style="background:${c}"></span>${l}</span><span>${fmt(v)}${t!==''?` ／ 目標 ${fmt(+t)}`:''}</span></div><div class="tr"><div class="fl" style="width:${v/mx*100}%;background:${c}"></div>${t!==''?`<span class="tg2" style="left:${t/mx*100}%"></span>`:''}</div></div>`}
 function renderTray(){const items=S.tray.map(byId).filter(Boolean);
   const sum=items.reduce((a,it)=>({k:a.k+it.k,p:a.p+it.p,f:a.f+it.f,c:a.c+it.c,y:a.y+(it.y||0)}),{k:0,p:0,f:0,c:0,y:0});
-  $('meters').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:baseline"><h3>合計 ${items.length}品</h3><span class="r" style="font-size:22px;font-weight:800">${sum.y.toLocaleString('ja-JP')}円</span></div>`+
+  $('meters').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:baseline"><h3>合計 ${items.length}品</h3><span class="r" style="font-size:22px;font-weight:800">${sum.y.toLocaleString('ja-JP')}円</span></div>${S.maxy&&sum.y>+S.maxy?`<p class="small pos">値段の上限を${(sum.y-S.maxy).toLocaleString('ja-JP')}円オーバー</p>`:''}`+
     (items.length?`<p class="small">合計の一致度 <b class="pos">${score(sum)}</b></p>`:'')+FIELDS.map(([k,l,u,,,c])=>meter(`${l}（${u}）`,sum[k],S.t[k],c)).join('');
   $('trayList').innerHTML=items.length?items.map(it=>`<div class="row"><span class="nm">${esc(vname(it))}<br><span class="small">${esc(it.cname)}・${fmt(it.k)}kcal・P${fmt(it.p)}</span></span><button class="x" data-tray="${esc(it.id)}" aria-label="${esc(vname(it))}を出す">×</button></div>`).join('')+'<div style="margin-top:10px"><button class="btn" id="clear">トレーを空にする</button></div>':'<p class="small" style="margin-top:10px">まだ何も入っていません。</p>';
   const fab=$('fab');fab.textContent=`トレー ${items.length}品 ・ ${Math.round(sum.k)}kcal ・ P${fmt(sum.p)}g`;fab.classList.toggle('show',items.length>0);
@@ -568,10 +568,12 @@ function calcCombos(){
   const base=filtered().filter(it=>!it.end&&it.k>0);
   const part={},whole=S.t;for(const k of ['k','p','f','c'])part[k]=S.t[k]===''?'':S.t[k]/n;
   const top=(t,m)=>base.map(it=>[score(it,t),it]).sort((x,y)=>y[0]-x[0]).slice(0,m).map(x=>x[1]);
-  const pool=[...new Set([...top(part,n===3?80:140),...top(whole,25)])];
+  const cap=+S.maxy||Infinity;  // 値段の上限は、組み合わせでは合計にかける
+  const cheap=cap<Infinity?base.filter(it=>it.y<=cap/n).map(it=>[score(it,part),it]).sort((x,y)=>y[0]-x[0]).slice(0,n===3?60:100).map(x=>x[1]):[];
+  const pool=[...new Set([...top(part,n===3?80:140),...top(whole,25),...cheap])];
   const groups=Object.values(pool.reduce((g,it)=>((g[it.chain]=g[it.chain]||[]).push(it),g),{}));  // 同じお店の中だけで組み合わせる
-  let res=[];const keep=12;
-  const push=(arr)=>{const s={k:0,p:0,f:0,c:0};for(const it of arr){s.k+=it.k;s.p+=it.p;s.f+=it.f;s.c+=it.c}const sc=score(s);
+  let res=[];const keep=60;
+  const push=(arr)=>{if(arr.reduce((t,it)=>t+it.y,0)>cap)return;const s={k:0,p:0,f:0,c:0};for(const it of arr){s.k+=it.k;s.p+=it.p;s.f+=it.f;s.c+=it.c}const sc=score(s);
     if(res.length<keep||sc>res[res.length-1][0]){res.push([sc,arr,s]);res.sort((x,y)=>y[0]-x[0]);if(res.length>keep)res.length=keep}};
   for(const l of groups)for(let i=0;i<l.length;i++)for(let j=i+1;j<l.length;j++){const a=l[i],b=l[j];if(!canPair(a,b))continue;
     if(n===2){if(a.g!==b.g)push([a,b]);continue}
@@ -579,7 +581,7 @@ function calcCombos(){
   const used=new Set(),pick=[];
   for(const r of res){if(r[1].filter(it=>used.has(it.id)).length>=n-1)continue;pick.push(r);r[1].forEach(it=>used.add(it.id));if(pick.length===4)break}
   $('combos').style.opacity=1;
-  $('combos').innerHTML=pick.length?pick.map(([sc,arr,s])=>`<div class="combo"><span class="sc">${sc}</span><span class="t">${arr.map(it=>`<b>${esc(vname(it))}</b>`).join(' ＋ ')}<br><span class="small">${esc(arr[0].cname)}・${Math.round(s.k)}kcal・P${fmt(s.p)} F${fmt(s.f)} C${fmt(s.c)}・${arr.reduce((t,it)=>t+(it.y||0),0).toLocaleString('ja-JP')}円</span></span><button class="btn" data-combo="${arr.map(it=>esc(it.id)).join(',')}">トレーへ</button></div>`).join(''):'<p class="small">組み合わせを作れる商品がありません。絞り込みをゆるめてみてください。</p>';
+  $('combos').innerHTML=pick.length?pick.map(([sc,arr,s])=>`<div class="combo"><span class="sc">${sc}</span><span class="t">${arr.map(it=>`<b>${esc(vname(it))}</b>`).join(' ＋ ')}<br><span class="small">${esc(arr[0].cname)}・${Math.round(s.k)}kcal・P${fmt(s.p)} F${fmt(s.f)} C${fmt(s.c)}・${arr.reduce((t,it)=>t+(it.y||0),0).toLocaleString('ja-JP')}円</span></span><button class="btn" data-combo="${arr.map(it=>esc(it.id)).join(',')}">トレーへ</button></div>`).join(''):'<p class="small">組み合わせを作れる商品がありません。値段の上限や絞り込みをゆるめてみてください。</p>';
 }
 
 function openDetail(id){const it=byId(id);if(!it)return;const sc=score(it);
@@ -601,6 +603,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(d.store){S.store=d.store;shown=PAGE;update()}
   else if(d.genre!=null){S.genre=d.genre;shown=PAGE;update()}
   else if(d.tag!=null){S.tag=d.tag;shown=PAGE;update()}
+  else if(d.price!=null){S.maxy=d.price;shown=PAGE;update();document.querySelector(`[data-price="${d.price}"]`).focus({preventScroll:true})}
   else if(d.cn){S.cn=+d.cn;save();renderCombos()}
   else if(d.var){const it=byId(d.var);if(it){vsel[favKey(it)]=it.id;renderList()}}
   else if(d.fav){S.fav=S.fav.includes(d.fav)?S.fav.filter(x=>x!==d.fav):[...S.fav,d.fav];update()}
@@ -627,7 +630,6 @@ $('kunder').addEventListener('change',e=>{S.kUnder=e.target.checked;update()});
 $('showEnd').addEventListener('change',e=>{S.showEnd=e.target.checked;shown=PAGE;update()});
 $('q').addEventListener('input',e=>{S.q=e.target.value;shown=PAGE;update()});
 $('sort').addEventListener('change',e=>{S.sort=e.target.value;shown=PAGE;update()});
-$('maxy').addEventListener('change',e=>{S.maxy=e.target.value;shown=PAGE;update()});
 addEventListener('claude:export',e=>e.detail.setRows('#list',sorted(filtered()).map(it=>({'商品':vname(it),'お店':it.cname,'ジャンル':G[it.g]?.l,'価格（税込）':it.y?it.y+'円':'','kcal':it.k,'P':it.p,'F':it.f,'C':it.c,'特徴':(it.tags||[]).join('・'),'一致度':score(it),'公式ページ':it.url}))));
 
 buildTargetInputs();
