@@ -63,25 +63,28 @@ nav a.l:hover{background:color-mix(in srgb,var(--sunink) 10%,transparent)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{border:2px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;min-height:44px;font-weight:700;font-size:15px}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.tg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
-.tbox{border-radius:16px;padding:10px 12px;background:var(--soft)}
-.tbox label{display:flex;justify-content:space-between;font-weight:700;font-size:14px}
-.tbox .u{color:var(--mute);font-weight:400}
-.tbox input[type=number]{width:100%;border:0;background:transparent;font:800 30px "M PLUS Rounded 1c",sans-serif;padding:2px 0}
+.tg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 10px}
+.tbox{border-radius:16px;padding:6px 12px 2px;background:var(--soft);display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:8px}
+.tbox label{display:flex;gap:6px;align-items:baseline;font-weight:700;font-size:14px}
+.tbox .u{color:var(--mute);font-weight:400}#ku{white-space:nowrap}
+.tbox input[type=number]{width:70px;min-height:0;height:34px;line-height:1;appearance:textfield;-moz-appearance:textfield;text-align:right;border:0;background:transparent;font:800 26px "M PLUS Rounded 1c",sans-serif;padding:2px 0}
 .tbox input:disabled{opacity:.55;cursor:not-allowed}
-.tbox input[type=range]{width:100%;accent-color:var(--c,var(--ink))}
+.tbox input[type=number]::placeholder{font-size:12px;font-weight:700}
+.tbox input[type=number]::-webkit-inner-spin-button{appearance:none;margin:0}
+.tbox input[type=range]{width:100%;grid-column:1/-1;height:28px;min-height:0;margin:0;accent-color:var(--c,var(--ink))}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:1px}
 .chk{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px}
 .chk input{width:22px;height:22px;accent-color:var(--tom)}
-.tset>summary{display:none}#target .sp{display:none}.tset{margin-top:8px}
-.tn{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.tset>summary{display:none}#target .sp{display:none}.tset{margin-top:6px}.tset .chk{min-height:36px}
+.tn{display:flex;align-items:center;gap:2px;white-space:nowrap}
 .pchip{border-style:dashed}
 .pe{display:grid;gap:8px;margin:12px 0}.pe .prow{border:2px solid var(--line);border-radius:14px;padding:8px 10px}
 .pe .prow input{width:100%;font-weight:700;font-size:16px;font-family:inherit;border:2px solid var(--line);border-radius:10px;padding:8px 10px;min-height:44px;background:var(--card);color:var(--ink)}
 .pe .ops{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.pe .ops .btn{min-height:40px;padding:4px 10px;font-size:14px}
 .ratio{display:flex;height:12px;border-radius:6px;overflow:hidden;margin-top:6px;background:var(--line)}
 .ratio i{display:block;height:100%}
-.yen{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 10px;margin:16px 0 8px}
+.yen{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px;padding:0 4px 0 12px;border-radius:14px;background:var(--soft);font-weight:700;font-size:14px}
+.yen select{border:0;background:transparent;font-size:16px;font-weight:700;min-height:44px;padding:0 6px;text-align:right;text-align-last:right;cursor:pointer}.yen option{background:var(--card);color:var(--ink)}
 .small{font-size:13px;color:var(--mute)}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0 18px}
 .bar input[type=search],.bar select{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:9px 12px;min-height:44px}
@@ -160,7 +163,7 @@ th:first-child,td:first-child{text-align:left}
 
 .act{margin-top:auto;display:flex;flex-direction:column;gap:6px}.act .add{margin-top:0}
 .src{display:inline-flex;align-items:center;min-height:44px}
-.tbox input[type=range]{height:44px;margin:0}
+.tbox input[type=range]{height:32px;margin:0}
 nav .logo{min-height:44px}
 .flt>summary{display:none}.fbar{margin-top:0}
 @media(max-width:600px){
@@ -168,17 +171,14 @@ nav .logo{min-height:44px}
   #target .pc{display:none}#target .sp{display:inline}
   #target h3{margin-bottom:0}
   #presets{flex-wrap:nowrap;overflow-x:auto;margin:8px -4px 0;padding:2px 4px 4px;scrollbar-width:none}
-  #prices{gap:6px}#prices .chip{padding:6px 11px;font-size:14px}
+  #target{padding:14px 14px 6px}#target>.small:first-of-type{margin:0}
   #presets .chip{flex:none;white-space:nowrap;min-height:40px;padding:6px 12px;font-size:14px}
-  .tg{gap:8px;margin:10px 0 8px}
-  .tbox{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:4px;padding:6px 10px 0;border-radius:14px}
-  .tbox label{flex-direction:column;justify-content:center;font-size:13px;line-height:1.25;min-width:0}
+  .tg{gap:8px;margin:8px 0 6px}.tset{margin-top:0}.tset .chk{min-height:44px}
+  .tbox{column-gap:4px;padding:4px 10px 0;border-radius:14px}
+  .tbox label{flex-direction:column;justify-content:center;align-items:stretch;gap:0;font-size:13px;line-height:1.25;min-width:0}
   .tbox .tn{gap:4px}.tbox .dot{margin-right:0;flex:none}
   .tbox .u{font-size:11px;white-space:normal}
-  #ku{white-space:nowrap}
-  .tbox input[type=number]{width:68px;font-size:24px;text-align:right}
-  .tbox input[type=number]::placeholder{font-size:12px;font-weight:700}
-  .tbox input[type=range]{grid-column:1/-1;height:36px}
+  .tbox input[type=number]{width:62px;font-size:24px;padding:0}
   .tset>summary{display:flex;align-items:center;min-height:44px;font-size:14px;font-weight:700;cursor:pointer;color:var(--mute)}
   .flt>summary{display:flex;align-items:center;justify-content:space-between;min-height:48px;padding:0 16px;border:2px solid var(--line);border-radius:14px;font-weight:700;cursor:pointer;list-style:none;margin-bottom:10px}
   .flt>summary::-webkit-details-marker{display:none}
@@ -242,8 +242,7 @@ nav .logo{min-height:44px}
       <div class="tg" id="tg"></div>
       <div class="small" id="ratioTxt"></div>
       <div class="ratio" id="ratio"></div>
-      <div class="yen"><b id="yenL">値段</b><span class="small">選んだ金額までの商品と組み合わせだけ出します</span></div>
-      <div class="chips" id="prices" role="group" aria-labelledby="yenL"></div>
+      <div class="yen"><label for="price">値段</label><select id="price"></select></div>
       <details class="tset" id="tset"><summary>詳しい設定（自動計算・上限 など）</summary>
       <label class="chk"><input type="checkbox" id="kauto"> P・F・Cからカロリーを自動で計算</label>
       <label class="chk"><input type="checkbox" id="kunder"> カロリーは目標以下ならOK（上限として使う）</label>
@@ -494,12 +493,12 @@ function autoK(){const on=S.kAuto&&pfcFull();
   if(on){S.t.k=Math.round(4*S.t.p+9*S.t.f+4*S.t.c);$('t-k').value=S.t.k;$('r-k').value=S.t.k}
   $('t-k').disabled=on;$('r-k').disabled=on;$('ku').innerHTML=on?'kcal・自動<span class="pc">計算</span>':'kcal'}
 function renderTarget(){autoK();
-  $('prices').innerHTML=PRICES.map(v=>`<button class="chip" data-price="${v}" aria-pressed="${S.maxy===v}">${v?(+v).toLocaleString('ja-JP')+'円':'指定なし'}</button>`).join('');
+  $('price').value=S.maxy;
   $('presets').innerHTML=presets().map((p,i)=>`<button class="chip" data-pre="${i}" aria-pressed="${['k','p','f','c'].every(k=>String(p[k])===String(S.t[k]))}">${esc(p.l)}</button>`).join('')+
     `<button class="chip pchip" data-psave="1">＋ 今の目標を保存</button><button class="chip pchip" data-pedit="1">✎ 編集</button>`;
   const k=S.t,cal=(+k.p||0)*4+(+k.f||0)*9+(+k.c||0)*4;
   const ok=k.p!==''&&k.f!==''&&k.c!=='';
-  $('ratioTxt').textContent=ok&&cal?`${S.kAuto?'カロリーはPFCから自動計算':`PFCから計算すると約${Math.round(cal)}kcal`} ／ P ${Math.round(k.p*400/cal)}% ・ F ${Math.round(k.f*900/cal)}% ・ C ${Math.round(k.c*400/cal)}%`:'P・F・Cをすべて入れると、バランスを表示します。';
+  $('ratioTxt').innerHTML=ok&&cal?`${S.kAuto?'<span class="pc">カロリーはPFCから自動計算 ／ </span>':`PFCから計算すると約${Math.round(cal)}kcal ／ `}P ${Math.round(k.p*400/cal)}% ・ F ${Math.round(k.f*900/cal)}% ・ C ${Math.round(k.c*400/cal)}%`:'P・F・Cをすべて入れると、バランスを表示します。';
   $('ratio').innerHTML=ok&&cal?`<i style="width:${k.p*400/cal}%;background:var(--P)"></i><i style="width:${k.f*900/cal}%;background:var(--F)"></i><i style="width:${k.c*400/cal}%;background:var(--C)"></i>`:'';
 }
 function buildTargetInputs(){
@@ -603,7 +602,6 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(d.store){S.store=d.store;shown=PAGE;update()}
   else if(d.genre!=null){S.genre=d.genre;shown=PAGE;update()}
   else if(d.tag!=null){S.tag=d.tag;shown=PAGE;update()}
-  else if(d.price!=null){S.maxy=d.price;shown=PAGE;update();document.querySelector(`[data-price="${d.price}"]`).focus({preventScroll:true})}
   else if(d.cn){S.cn=+d.cn;save();renderCombos()}
   else if(d.var){const it=byId(d.var);if(it){vsel[favKey(it)]=it.id;renderList()}}
   else if(d.fav){S.fav=S.fav.includes(d.fav)?S.fav.filter(x=>x!==d.fav):[...S.fav,d.fav];update()}
@@ -629,6 +627,8 @@ $('kauto').addEventListener('change',e=>{S.kAuto=e.target.checked;update()});
 $('kunder').addEventListener('change',e=>{S.kUnder=e.target.checked;update()});
 $('showEnd').addEventListener('change',e=>{S.showEnd=e.target.checked;shown=PAGE;update()});
 $('q').addEventListener('input',e=>{S.q=e.target.value;shown=PAGE;update()});
+$('price').innerHTML=PRICES.map(v=>`<option value="${v}">${v?(+v).toLocaleString('ja-JP')+'円まで':'指定なし'}</option>`).join('');
+$('price').addEventListener('change',e=>{S.maxy=e.target.value;shown=PAGE;update()});
 $('sort').addEventListener('change',e=>{S.sort=e.target.value;shown=PAGE;update()});
 addEventListener('claude:export',e=>e.detail.setRows('#list',sorted(filtered()).map(it=>({'商品':vname(it),'お店':it.cname,'ジャンル':G[it.g]?.l,'価格（税込）':it.y?it.y+'円':'','kcal':it.k,'P':it.p,'F':it.f,'C':it.c,'特徴':(it.tags||[]).join('・'),'一致度':score(it),'公式ページ':it.url}))));
 
