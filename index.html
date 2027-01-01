@@ -173,6 +173,7 @@ nav .logo{min-height:44px}
   .tbox label{flex-direction:column;justify-content:center;font-size:13px;line-height:1.25;min-width:0}
   .tbox .tn{gap:4px}.tbox .dot{margin-right:0;flex:none}
   .tbox .u{font-size:11px;white-space:normal}
+  #ku{white-space:nowrap}
   .tbox input[type=number]{width:68px;font-size:24px;text-align:right}
   .tbox input[type=number]::placeholder{font-size:12px;font-weight:700}
   .tbox input[type=range]{grid-column:1/-1;height:36px}
@@ -183,8 +184,9 @@ nav .logo{min-height:44px}
   .flt[open]>summary::after{content:"閉じる ▴"}
   .fbar select{flex:1 1 40%}
   .card{display:grid;grid-template-columns:112px minmax(0,1fr)}
-  .card>div:first-child{background:var(--soft)}
-  .card .pic{aspect-ratio:1/1;height:auto}
+  .card>div:first-child{background:var(--pbg,var(--soft));display:flex;flex-direction:column}
+  .card .pic{aspect-ratio:auto;flex:1;min-height:112px;display:flex;align-items:center;justify-content:center;background:transparent;overflow:hidden}
+  .card .pic svg{width:100%;height:auto;flex:none;overflow:visible}
   .card .match{left:6px;top:auto;bottom:6px;padding:2px 8px 2px 2px;font-size:12px;gap:4px}
   .card .ring{width:30px;height:30px;font-size:12px}.card .ring b{width:24px;height:24px}
   .card .fav{right:4px;top:4px}
@@ -491,7 +493,7 @@ function sorted(list){const f={match:(a,b)=>score(b)-score(a)||b.p-a.p,p:(a,b)=>
 const pfcFull=()=>S.t.p!==''&&S.t.f!==''&&S.t.c!=='';
 function autoK(){const on=S.kAuto&&pfcFull();
   if(on){S.t.k=Math.round(4*S.t.p+9*S.t.f+4*S.t.c);$('t-k').value=S.t.k;$('r-k').value=S.t.k}
-  $('t-k').disabled=on;$('r-k').disabled=on;$('ku').textContent=on?'kcal・自動計算':'kcal'}
+  $('t-k').disabled=on;$('r-k').disabled=on;$('ku').innerHTML=on?'kcal・自動<span class="pc">計算</span>':'kcal'}
 function renderTarget(){autoK();
   $('presets').innerHTML=presets().map((p,i)=>`<button class="chip" data-pre="${i}" aria-pressed="${['k','p','f','c'].every(k=>String(p[k])===String(S.t[k]))}">${esc(p.l)}</button>`).join('')+
     `<button class="chip pchip" data-psave="1">＋ 今の目標を保存</button><button class="chip pchip" data-pedit="1">✎ 編集</button>`;
@@ -510,7 +512,7 @@ function buildTargetInputs(){
 function syncInputs(){for(const[k]of FIELDS){$('t-'+k).value=S.t[k];$('r-'+k).value=S.t[k]||0}$('pmore').checked=S.pMore;$('kauto').checked=S.kAuto;$('kunder').checked=S.kUnder;$('showEnd').checked=S.showEnd;$('q').value=S.q;$('sort').value=S.sort;$('maxy').value=S.maxy}
 
 function card(g){const it=g.it,sc=score(it),inT=S.tray.includes(it.id),fav=S.fav.includes(favKey(it));
-  return `<article class="card${it.end?' ended':''}"><div style="position:relative"><button class="pic" data-open="${esc(it.id)}" aria-label="${esc(it.n)}の詳細">${art(it)}</button>
+  return `<article class="card${it.end?' ended':''}"><div style="position:relative;--pbg:${G[it.g]?.bg||'#eee'}"><button class="pic" data-open="${esc(it.id)}" aria-label="${esc(it.n)}の詳細">${art(it)}</button>
   <span class="match"><span class="ring" style="--v:${Math.max(sc,0)}"><b>${Math.max(sc,0)}</b></span><span>一致度</span></span>
   <button class="fav" data-fav="${esc(favKey(it))}" aria-pressed="${fav}" aria-label="お気に入り">${fav?'♥':'♡'}</button>
   ${it.end?'<span class="flag endf">販売終了の可能性</span>':''}</div>
