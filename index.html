@@ -646,14 +646,11 @@ buildTargetInputs();
 const start=d=>{if(d&&d.S)S={...S,...d.S};syncInputs();update();
   fetch('products.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{
     DATA=j;if(j.chains)CHAINS={...CHAINS,...j.chains};CHAINS=Object.fromEntries(Object.entries(CHAINS).filter(([,v])=>v.business_type==='restaurant'));buildST();if(!ST[S.store])S.store='all';const dup=new Set();ITEMS=(j.items||[]).map(normItem).filter(it=>it&&it.id&&it.n&&G[it.g]&&!it.chk&&CHAINS[it.chain]).filter(it=>{const k=it.chain+'|'+it.n+'|'+it.variant+'|'+it.k;if(dup.has(k))return false;dup.add(k);return true}).map(it=>({...it,end:!!it.end,y:+it.y||0}));
-    const live=ITEMS.filter(it=>!it.end).length;
-    const badged=ITEMS.filter(it=>!it.end&&(it.tags||[]).length).length;
-    const live1=new Set(ITEMS.filter(it=>!it.end).map(it=>it.chain)),used=Object.keys(ST).filter(c=>live1.has(c)).map(c=>CHAINS[c].name);
-    $('status').textContent=`${used.join('・')}の公式サイトの商品 ${live.toLocaleString('ja-JP')}件（うちバッジ付き ${badged.toLocaleString('ja-JP')}件・${j.updated||''}更新）`;
+    $('status').hidden=true;  // 読み込めたら「読み込んでいます…」を消す
     $('upd').textContent=j.updated||'—';
     // 保存されたトレーとお気に入りから、今は載っていない店の商品を取り除く
     S.tray=(S.tray||[]).filter(id=>byId(id));S.fav=(S.fav||[]).filter(k=>CHAINS[String(k).split(':')[0]]);update();
-  }).catch(()=>{$('status').textContent='商品データを読み込めませんでした。時間をおいて開き直してください。'})};
+  }).catch(()=>{$('status').hidden=false;$('status').textContent='商品データを読み込めませんでした。時間をおいて開き直してください。'})};
 {const mq=matchMedia('(min-width:601px)'),fl=$('flt'),sync=()=>{if(mq.matches){fl.open=true;$('tset').open=true}};sync();mq.addEventListener?.('change',sync)}
 {const fab=$('fab');if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{for(const e of es)fab.classList.toggle('away',e.isIntersecting)});io.observe($('tray'))}}
 {const a=$('report');if(/^https:\/\//.test(REPORT_URL)){a.href=REPORT_URL;a.target='_blank';a.rel='noopener'}else a.addEventListener('click',e=>{e.preventDefault();$('repmsg').textContent='報告フォームは準備中です。'})}
