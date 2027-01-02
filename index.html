@@ -210,6 +210,16 @@ nav .logo{min-height:44px}
 @media(max-width:820px){.hero .in,.tray .in,.adm .in{grid-template-columns:minmax(0,1fr)}.plate{display:none}}
 @media(max-width:520px){nav a.l{padding:10px 8px;font-size:14px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.card{transition:none}}
+@media(max-width:600px){
+  #target{padding:12px 12px 12px}.thead *{white-space:nowrap}
+  .thead{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.thead .small{margin:0;font-size:12px}
+  #presets{margin:4px -4px 0}#presets .chip{min-height:36px;padding:4px 12px}
+  .tg{gap:6px;margin:6px 0}
+  .tbox label{line-height:1.15}.tbox input[type=number]{height:30px;font-size:22px}.tbox input[type=range]{height:26px}
+  .rrow{display:flex;align-items:center;gap:10px}.rrow .ratio{flex:1;margin:0;height:10px}.rrow .small{font-size:12px;flex:none;max-width:100%}.rrow .ratio:empty{display:none}
+  .prow2{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;margin-top:6px}.prow2 .yen{flex:1;margin:0}.prow2 .tset{flex:none}.prow2 .tset[open]{flex:1 1 100%}
+  .tset>summary::after{content:"▾";margin-left:4px}.tset[open]>summary::after{content:"▴";margin-left:4px}
+}
 </style>
 </head>
 <body>
@@ -236,18 +246,18 @@ nav .logo{min-height:44px}
       </svg>
     </div>
     <div class="panel" id="target">
-      <h3>1食の目標</h3>
-      <p class="small"><span class="pc">数字を消すと、その項目は「気にしない」になります。P・F・Cを全部入れると、カロリーは自動で計算されます。</span><span class="sp">数字を消すと「気にしない」になります。</span></p>
+      <div class="thead"><h3>1食の目標</h3>
+      <p class="small"><span class="pc">数字を消すと、その項目は「気にしない」になります。P・F・Cを全部入れると、カロリーは自動で計算されます。</span><span class="sp">空欄は「気にしない」</span></p></div>
       <div class="chips" id="presets"></div>
       <div class="tg" id="tg"></div>
-      <div class="small" id="ratioTxt"></div>
-      <div class="ratio" id="ratio"></div>
-      <div class="yen"><label for="price">値段</label><select id="price"></select></div>
-      <details class="tset" id="tset"><summary>詳しい設定（自動計算・上限 など）</summary>
+      <div class="rrow"><div class="small" id="ratioTxt"></div>
+      <div class="ratio" id="ratio"></div></div>
+      <div class="prow2"><div class="yen"><label for="price">値段</label><select id="price"></select></div>
+      <details class="tset" id="tset"><summary>詳しい設定<span class="pc">（自動計算・上限 など）</span></summary>
       <label class="chk"><input type="checkbox" id="kauto"> P・F・Cからカロリーを自動で計算</label>
       <label class="chk"><input type="checkbox" id="kunder"> カロリーは目標以下ならOK（上限として使う）</label>
       <label class="chk"><input type="checkbox" id="pmore"> たんぱく質は目標より多くてもOK</label>
-      </details>
+      </details></div>
     </div>
   </div>
 </header>
